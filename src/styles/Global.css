@@ -1,0 +1,21 @@
+:root {
+  --dark-navy: #000000;
+  --navy: #000000;
+  --light-navy: #111318;
+  --lightest-navy: #242832;
+  --navy-shadow: rgba(0, 0, 0, 0.9);
+  --slate: #94a3b8;
+  --light-slate: #cbd5e1;
+  --lightest-slate: #f8fafc;
+  --white: #ffffff;
+  --green-bright: #ffffff;
+  --green-tint: rgba(255, 255, 255, 0.1);
+  --accent-cyan: #38bdf8;
+  --accent-cyan-soft: rgba(56, 189, 248, 0.12);
+  --accent-cyan-border: rgba(56, 189, 248, 0.22);
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+  --font-display: "NTR", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --yellow: #ffffff;
+}

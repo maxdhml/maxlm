@@ -1,0 +1,356 @@
+#projects {
+  width: 100%;
+  padding: 80px 0 116px 0;
+  position: relative;
+}
+
+.projects-inner {
+  margin: 0 auto;
+  max-width: 1000px;
+}
+
+#projects .section-header {
+  margin-bottom: 18px;
+}
+
+/* ========================================================
+   CARDS MARQUEE AUTO-SCROLLING CONTAINER
+   ======================================================== */
+.cards-marquee-wrapper {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+}
+
+.cards-marquee-mask {
+  width: 100%;
+  padding: 24px 0 36px 0;
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 8%,
+    black 92%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 8%,
+    black 92%,
+    transparent 100%
+  );
+}
+
+.cards-marquee-track {
+  display: flex;
+  gap: 24px;
+  width: max-content;
+  align-items: center;
+  will-change: transform;
+  animation: marqueeScroll 44s linear infinite;
+}
+
+.cards-marquee-wrapper:hover .cards-marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes marqueeScroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(calc(-100% / 3));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cards-marquee-track {
+    animation-play-state: paused;
+  }
+}
+
+/* ========================================================
+   PHYSICAL METALLIC CARD DESIGN
+   ======================================================== */
+.metal-project-card {
+  position: relative;
+  width: 332px;
+  height: 222px;
+  flex-shrink: 0;
+  border-radius: 18px;
+  padding: 18px 22px 20px;
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  cursor: pointer;
+  user-select: none;
+  overflow: hidden;
+
+  /* Matte dark titanium surface */
+  background: radial-gradient(
+    ellipse 85% 65% at 50% 0%,
+    #1b1d24 0%,
+    #101217 58%,
+    #090a0e 100%
+  );
+
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    0 12px 30px -10px rgba(0, 0, 0, 0.78),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
+
+  transition:
+    transform 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.32s ease,
+    border-color 0.32s ease;
+}
+
+.metal-project-card:focus {
+  outline: none;
+}
+
+.metal-project-card:focus-visible {
+  outline: 2px solid rgba(56, 189, 248, 0.55);
+  outline-offset: 3px;
+}
+
+.metal-project-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(255, 255, 255, 0.2);
+  box-shadow:
+    0 22px 44px -14px rgba(0, 0, 0, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+/* Subtle metallic brushed top sheen */
+.card-metal-sheen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 10%,
+    rgba(255, 255, 255, 0.24) 50%,
+    transparent 90%
+  );
+  pointer-events: none;
+  transition: opacity 0.32s ease;
+}
+
+/* Restrained ambient accent wash behind artwork on hover */
+.card-ambient-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle 130px at 50% 48%,
+    var(--accent-color, #38bdf8) 0%,
+    transparent 75%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+  mix-blend-mode: screen;
+}
+
+.metal-project-card:hover .card-ambient-glow {
+  opacity: 0.09;
+}
+
+/* Minimal top metadata bar */
+.card-top-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  z-index: 2;
+}
+
+.card-index {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: rgba(148, 163, 184, 0.56);
+  transition: color 0.25s ease;
+}
+
+.metal-project-card:hover .card-index {
+  color: var(--accent-color, #38bdf8);
+}
+
+.card-external-arrow {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1;
+  color: rgba(148, 163, 184, 0.4);
+  transition:
+    color 0.25s ease,
+    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.metal-project-card:hover .card-external-arrow {
+  color: #f8fafc;
+  transform: translate(2px, -2px);
+}
+
+/* Central Artwork Area */
+.card-artwork-container {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.card-artwork-svg {
+  width: 100%;
+  height: 100%;
+  max-height: 104px;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.5));
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.metal-project-card:hover .card-artwork-svg {
+  transform: scale(1.045);
+}
+
+/* Minimal Bottom Information */
+.card-bottom-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  z-index: 2;
+}
+
+.card-project-title {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 19px;
+  font-weight: 600;
+  color: #f8fafc;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.card-project-subtitle {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 400;
+  color: #7c8596;
+  letter-spacing: -0.01em;
+  transition: color 0.25s ease;
+}
+
+.metal-project-card:hover .card-project-subtitle {
+  color: #b4bece;
+}
+
+/* Desktop vs Mobile display controllers */
+.cards-marquee-desktop {
+  display: block;
+}
+
+.cards-slider-mobile {
+  display: none;
+}
+
+/* Responsive adjustments - 1 Card Centered on Mobile */
+@media (max-width: 768px) {
+  #projects {
+    padding: 52px 0 80px 0;
+  }
+
+  #projects .section-header {
+    margin-bottom: 10px;
+  }
+
+  .cards-marquee-desktop {
+    display: none;
+  }
+
+  .cards-slider-mobile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    overflow: hidden;
+    --mobile-card-width: min(314px, calc(100vw - 48px));
+  }
+
+  .cards-mobile-track {
+    display: flex;
+    gap: 16px;
+    width: 100%;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scroll-padding-inline: max(24px, calc((100vw - var(--mobile-card-width)) / 2));
+    padding: 20px max(24px, calc((100vw - var(--mobile-card-width)) / 2));
+    scrollbar-width: none;
+  }
+
+  .cards-mobile-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .cards-mobile-snap-item {
+    scroll-snap-align: center;
+    flex-shrink: 0;
+    opacity: 0.56;
+    transform: scale(0.96);
+    transition:
+      opacity 0.35s ease,
+      transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .cards-mobile-snap-item.is-active {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .metal-project-card {
+    width: var(--mobile-card-width);
+    height: clamp(196px, 54vw, 214px);
+    padding: 16px 18px 18px;
+    border-radius: 18px;
+  }
+
+  .card-project-title {
+    font-size: 18px;
+  }
+
+  .card-project-subtitle {
+    font-size: 11px;
+  }
+
+  .cards-mobile-dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    margin-top: 6px;
+  }
+
+  .cards-mobile-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .cards-mobile-dot.active {
+    width: 22px;
+    background: var(--accent-cyan);
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+  }
+}

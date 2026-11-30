@@ -1,0 +1,130 @@
+.ninja-wrapper {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  user-select: none;
+  pointer-events: none;
+  width: auto;
+  max-width: 100vw;
+}
+
+/* ASCII animation rendering */
+.ninja-ascii {
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: clamp(6.5px, 1.15vw, 16px);
+  line-height: 0.68em;
+  letter-spacing: 0px;
+  margin: 0;
+  padding: 0;
+  white-space: pre;
+  overflow: visible;
+  width: 133ch;
+  box-sizing: content-box;
+
+  /* Metallic base & katana glint sweep */
+  background: linear-gradient(
+    105deg,
+    #9aa5b5 0%,
+    #cbd5e1 36%,
+    #9aa5b5 43%,
+    #ffffff 48%,
+    #ffffff 50%,
+    #ffffff 52%,
+    #9aa5b5 57%,
+    #cbd5e1 64%,
+    #9aa5b5 100%
+  );
+  background-size: 320% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+
+  /* Ambient glow that peaks during glint */
+  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.35));
+  animation: bladeGlint 4.5s cubic-bezier(0.25, 0.1, 0.25, 1) infinite;
+}
+
+@keyframes bladeGlint {
+  0% {
+    background-position: 160% 0;
+    filter: drop-shadow(0 0 7px rgba(255, 255, 255, 0.35));
+  }
+  16% {
+    filter: drop-shadow(0 0 16px rgba(255, 255, 255, 0.85))
+            drop-shadow(0 0 32px rgba(215, 235, 255, 0.45));
+  }
+  32% {
+    background-position: -60% 0;
+    filter: drop-shadow(0 0 7px rgba(255, 255, 255, 0.35));
+  }
+  100% {
+    background-position: -60% 0;
+    filter: drop-shadow(0 0 7px rgba(255, 255, 255, 0.35));
+  }
+}
+
+/* Digital rain appearance state */
+.ninja-ascii.ninja-rain-active {
+  animation: none;
+  background-position: 50% 0;
+  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.85))
+          drop-shadow(0 0 24px rgba(215, 235, 255, 0.45));
+}
+
+
+/* Responsive scaling */
+@media (max-width: 1200px) {
+  .ninja-ascii {
+    font-size: clamp(6.5px, 0.72vw, 8.5px);
+    line-height: 0.68em;
+  }
+}
+
+@media (max-width: 1024px) {
+  .ninja-ascii {
+    font-size: clamp(5.5px, 0.65vw, 7.5px);
+    line-height: 0.68em;
+  }
+}
+
+@media (max-width: 768px) {
+  .ninja-wrapper {
+    margin: 0;
+    padding: 0;
+    align-items: flex-end;
+    transform: translateY(-8svh);
+    transform-origin: center bottom;
+  }
+
+  .ninja-ascii {
+    font-size: clamp(4.6px, 1.24vw, 5.5px);
+    line-height: 0.68em;
+    padding: 0;
+    margin: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .ninja-wrapper {
+    margin: 0;
+    padding: 0;
+    align-items: flex-end;
+    transform: translateY(-10svh) scale(0.9);
+    transform-origin: center bottom;
+  }
+
+  .ninja-ascii {
+    font-size: clamp(4.3px, 1.22vw, 4.9px);
+    line-height: 0.68em;
+    padding: 0;
+    margin: 0;
+  }
+}
+
+@media (max-width: 360px) {
+  .ninja-wrapper {
+    transform: translateY(-10svh) scale(0.82);
+  }
+}

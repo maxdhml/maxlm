@@ -1,0 +1,144 @@
+.ascii-worlds-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: auto;
+  z-index: 1;
+  user-select: none;
+  background-color: #02050e;
+}
+
+.ascii-worlds-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: auto;
+  cursor: crosshair;
+  font-family: "Geist Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+}
+
+/* Atmospheric vignette */
+.ascii-worlds-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(14, 165, 233, 0.02) 0%,
+    rgba(2, 6, 23, 0.5) 85%
+  );
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Habitat Switcher matching the reference UI */
+.ascii-worlds-switcher {
+  position: absolute;
+  top: 76px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 8px;
+  background: rgba(8, 15, 30, 0.78);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  border-radius: 9999px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65), 0 0 24px rgba(56, 189, 248, 0.15);
+  pointer-events: auto;
+  max-width: 95vw;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.ascii-worlds-switcher::-webkit-scrollbar {
+  display: none;
+}
+
+.ascii-worlds-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: #94a3b8;
+  font-family: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 6px 14px;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  outline: none;
+  user-select: none;
+}
+
+.ascii-worlds-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.ascii-worlds-btn.active {
+  color: #ffffff;
+  background: rgba(56, 189, 248, 0.2);
+  border-color: rgba(56, 189, 248, 0.45);
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.3);
+}
+
+.ascii-worlds-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ascii-worlds-btn.active .ascii-worlds-dot {
+  transform: scale(1.25);
+}
+
+.dot-butterfly {
+  background: #38bdf8;
+  box-shadow: 0 0 8px #38bdf8;
+}
+
+.dot-jellyfish {
+  background: #f472b6;
+  box-shadow: 0 0 8px #f472b6;
+}
+
+.dot-dragonfly {
+  background: #4ade80;
+  box-shadow: 0 0 8px #4ade80;
+}
+
+.dot-koi {
+  background: #fb923c;
+  box-shadow: 0 0 8px #fb923c;
+}
+
+.dot-sharks {
+  background: #60a5fa;
+  box-shadow: 0 0 8px #60a5fa;
+}
+
+@media (max-width: 640px) {
+  .ascii-worlds-switcher {
+    top: 14px;
+    padding: 4px 6px;
+    gap: 2px;
+  }
+  .ascii-worlds-btn {
+    font-size: 11px;
+    padding: 5px 9px;
+    gap: 6px;
+  }
+}
