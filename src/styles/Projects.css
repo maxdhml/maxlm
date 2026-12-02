@@ -44,31 +44,23 @@
   overflow: hidden;
 }
 
-/* Static edge-fade overlays (far cheaper than per-frame CSS mask-image compositing) */
-.cards-marquee-wrapper::before,
-.cards-marquee-wrapper::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: clamp(48px, 8vw, 130px);
-  z-index: 4;
-  pointer-events: none;
-}
-
-.cards-marquee-wrapper::before {
-  left: 0;
-  background: linear-gradient(to right, #000000 0%, rgba(0, 0, 0, 0) 100%);
-}
-
-.cards-marquee-wrapper::after {
-  right: 0;
-  background: linear-gradient(to left, #000000 0%, rgba(0, 0, 0, 0) 100%);
-}
-
 .cards-marquee-mask {
   width: 100%;
   padding: 26px 0 38px 0;
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 8%,
+    black 92%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 8%,
+    black 92%,
+    transparent 100%
+  );
 }
 
 .cards-marquee-track {
@@ -78,10 +70,14 @@
   align-items: center;
   will-change: transform;
   animation: marqueeScroll 44s linear infinite;
+  animation-play-state: paused;
 }
 
-.cards-marquee-track.is-paused,
-.cards-marquee-wrapper:hover .cards-marquee-track {
+#projects.is-in-view .cards-marquee-track {
+  animation-play-state: running;
+}
+
+#projects.is-in-view .cards-marquee-wrapper:hover .cards-marquee-track {
   animation-play-state: paused;
 }
 
@@ -101,7 +97,7 @@
 }
 
 /* ========================================================
-   GLISSE LIQUID GLASS CARD DESIGN (GPU-OPTIMIZED)
+   GLISSE LIQUID GLASS CARD DESIGN
    ======================================================== */
 .project-card-link {
   display: block;
@@ -109,11 +105,11 @@
   text-decoration: none;
   border-radius: 20px;
   outline: none;
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .project-card-link:hover {
-  transform: translate3d(0, -5px, 0);
+  transform: translateY(-5px);
 }
 
 .project-card-link:focus-visible {
@@ -132,32 +128,36 @@
   justify-content: space-between;
   cursor: pointer;
   overflow: hidden;
-  contain: layout style paint;
 
-  /* Glisse Liquid Glass optical rim tokens harmonized for dark titanium */
-  --lg-glass: rgba(16, 19, 27, 0.88);
-  --lg-glass-active: rgba(28, 35, 50, 0.92);
+  /* Glisse Liquid Glass optical tokens harmonized for dark titanium */
+  --lg-glass: rgba(16, 19, 27, 0.62);
+  --lg-glass-active: rgba(28, 35, 50, 0.72);
+  --lg-blur: 14px;
+  --lg-saturate: 1.65;
   --lg-rim-shine: 0.3;
   --lg-edge: rgba(255, 255, 255, 0.13);
 
-  /* Preserve Glisse's live painted optical rim (--lg-rim) without per-frame backdrop-filter cost */
+  /* Preserve Glisse's live painted optical rim (--lg-rim) layered over subtle dark depth */
   background-color: var(--lg-glass);
   background-image:
     var(--lg-rim, none),
     radial-gradient(
       ellipse 85% 65% at 50% 0%,
-      rgba(38, 44, 60, 0.42) 0%,
-      rgba(14, 16, 22, 0.25) 60%,
-      rgba(6, 7, 10, 0.55) 100%
+      rgba(38, 44, 60, 0.34) 0%,
+      rgba(14, 16, 22, 0.2) 60%,
+      rgba(6, 7, 10, 0.45) 100%
     );
   background-size: 100% 100%, 100% 100%;
+  /* Cards glide over solid black; skipping per-frame backdrop readbacks keeps marquee locked at 60/120fps */
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
+  contain: layout style paint;
+  transform: translateZ(0);
 
   box-shadow: 0 14px 32px -12px rgba(0, 0, 0, 0.82);
   transition:
-    box-shadow 0.3s ease,
-    background-color 0.22s ease;
+    box-shadow 0.32s ease,
+    background-color 0.25s ease;
 }
 
 .metal-project-card.lg-glass[data-rim] {
@@ -179,11 +179,12 @@
   );
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.35s ease;
+  transition: opacity 0.4s ease;
+  mix-blend-mode: screen;
 }
 
 .project-card-link:hover .card-ambient-glow {
-  opacity: 0.11;
+  opacity: 0.1;
 }
 
 /* Minimal top metadata bar */
@@ -220,7 +221,7 @@
 
 .project-card-link:hover .card-external-arrow {
   color: #f8fafc;
-  transform: translate3d(2px, -2px, 0);
+  transform: translate(2px, -2px);
 }
 
 /* Central Artwork Area */
@@ -238,7 +239,7 @@
   width: 100%;
   height: 100%;
   max-height: 104px;
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .project-card-link:hover .card-artwork-svg {
@@ -277,7 +278,16 @@
   color: #b4bece;
 }
 
-/* Mobile slider layout */
+/* Desktop vs Mobile display controllers */
+.cards-marquee-desktop {
+  display: block;
+}
+
+.cards-slider-mobile {
+  display: none;
+}
+
+/* Responsive adjustments - 1 Card Centered on Mobile */
 @media (max-width: 768px) {
   #projects {
     padding: 52px 0 80px 0;
@@ -285,6 +295,10 @@
 
   #projects .section-header {
     margin-bottom: 10px;
+  }
+
+  .cards-marquee-desktop {
+    display: none;
   }
 
   .cards-slider-mobile {
@@ -320,8 +334,8 @@
     opacity: 0.56;
     transform: scale(0.96);
     transition:
-      opacity 0.32s ease,
-      transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+      opacity 0.35s ease,
+      transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   .cards-mobile-snap-item.is-active {
@@ -360,9 +374,7 @@
     border: none;
     padding: 0;
     cursor: pointer;
-    transition:
-      width 0.28s cubic-bezier(0.16, 1, 0.3, 1),
-      background-color 0.28s ease;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   .cards-mobile-dot.active {

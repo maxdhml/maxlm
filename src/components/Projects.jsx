@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Glass } from "glisse";
 import "../styles/Projects.css";
 import FadeInSection from "./FadeInSection";
@@ -58,6 +58,8 @@ const projectCards = [
   },
 ];
 
+const MARQUEE_CARDS = [...projectCards, ...projectCards, ...projectCards];
+
 const scrollToMobileCard = (track, index) => {
   const card = track?.children[index];
   if (!track || !card) return;
@@ -73,21 +75,6 @@ const scrollToMobileCard = (track, index) => {
   track.scrollTo({ left: centeredLeft, behavior: "smooth" });
 };
 
-const useIsMobile = () => {
-  const [isMobile, setIsMobile] = useState(() =>
-    typeof window !== "undefined" ? window.matchMedia("(max-width: 768px)").matches : false
-  );
-
-  useEffect(() => {
-    const mq = window.matchMedia("(max-width: 768px)");
-    const onChange = (e) => setIsMobile(e.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
-
-  return isMobile;
-};
-
 const ProjectCard = React.memo(({ project }) => {
   return (
     <a
@@ -97,7 +84,6 @@ const ProjectCard = React.memo(({ project }) => {
       className="project-card-link"
       style={{ "--accent-color": project.accent }}
     >
-      {/* Keep Glisse's optical rim lighting & tactile spring physics without costly moving SVG backdrop-filter passes */}
       <Glass
         interactive
         data-glisse-refraction="off"
@@ -105,15 +91,18 @@ const ProjectCard = React.memo(({ project }) => {
       >
         <div className="card-ambient-glow" aria-hidden="true" />
 
+        {/* Minimal top index & external cue */}
         <div className="card-top-meta">
           <span className="card-index">{project.index}</span>
           <span className="card-external-arrow" aria-hidden="true">↗</span>
         </div>
 
+        {/* Artwork */}
         <div className="card-artwork-container">
           {project.artwork}
         </div>
 
+        {/* Minimal Bottom Info */}
         <div className="card-bottom-info">
           <h3 className="card-project-title">{project.title}</h3>
           <span className="card-project-subtitle">{project.subtitle}</span>
@@ -124,31 +113,36 @@ const ProjectCard = React.memo(({ project }) => {
 });
 
 const Projects = () => {
-  const isMobile = useIsMobile();
   const sectionRef = useRef(null);
   const [inView, setInView] = useState(false);
-
-  // Pause desktop marquee when off-screen so hero stays 100% GPU-free
-  useEffect(() => {
-    const el = sectionRef.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => setInView(entry.isIntersecting),
-      { threshold: 0, rootMargin: "120px 0px" }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  const marqueeCards = useMemo(
-    () => [...projectCards, ...projectCards, ...projectCards],
-    []
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== "undefined" ? window.matchMedia("(max-width: 768px)").matches : false
   );
 
   const [activeMobileIndex, setActiveMobileIndex] = useState(0);
   const mobileTrackRef = useRef(null);
   const touchActiveRef = useRef(false);
-  const scrollRafRef = useRef(0);
+
+  // Mount only the active layout (desktop marquee OR mobile slider) to avoid hidden Glass/SVG work
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 768px)");
+    const onChange = (e) => setIsMobile(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  // Pause marquee animation when #projects is offscreen
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { rootMargin: "160px 0px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     if (!isMobile || !inView) return;
@@ -157,6 +151,7 @@ const Projects = () => {
 
     const timer = setInterval(() => {
       if (touchActiveRef.current) return;
+
       const nextIndex = (activeMobileIndex + 1) % projectCards.length;
       scrollToMobileCard(track, nextIndex);
       setActiveMobileIndex(nextIndex);
@@ -165,25 +160,15 @@ const Projects = () => {
     return () => clearInterval(timer);
   }, [activeMobileIndex, isMobile, inView]);
 
-  useEffect(() => {
-    return () => {
-      if (scrollRafRef.current) cancelAnimationFrame(scrollRafRef.current);
-    };
-  }, []);
-
   const handleMobileScroll = (e) => {
-    const track = e.currentTarget;
-    if (scrollRafRef.current) return;
-    scrollRafRef.current = requestAnimationFrame(() => {
-      scrollRafRef.current = 0;
-      const cardEl = track.children[0];
-      if (!cardEl) return;
-      const cardWidth = cardEl.offsetWidth + 16;
-      const index = Math.round(track.scrollLeft / cardWidth);
-      if (index >= 0 && index < projectCards.length) {
-        setActiveMobileIndex((prev) => (prev === index ? prev : index));
-      }
-    });
+    const track = e.target;
+    const cardEl = track.children[0];
+    if (!cardEl) return;
+    const cardWidth = cardEl.offsetWidth + 16;
+    const index = Math.round(track.scrollLeft / cardWidth);
+    if (index >= 0 && index < projectCards.length && index !== activeMobileIndex) {
+      setActiveMobileIndex(index);
+    }
   };
 
   const goToCard = (index) => {
@@ -194,7 +179,7 @@ const Projects = () => {
   };
 
   return (
-    <section id="projects" ref={sectionRef}>
+    <section id="projects" ref={sectionRef} className={inView ? "is-in-view" : ""}>
       <div className="projects-ambient-backdrop" aria-hidden="true" />
 
       <div className="projects-inner">
@@ -207,24 +192,21 @@ const Projects = () => {
         </FadeInSection>
       </div>
 
+      {/* Desktop: Continuous Infinite Marquee (pauses automatically when offscreen) */}
       {!isMobile ? (
         <div className="cards-marquee-desktop">
           <div className="cards-marquee-wrapper">
             <div className="cards-marquee-mask">
-              <div
-                className={`cards-marquee-track ${inView ? "" : "is-paused"}`}
-              >
-                {marqueeCards.map((project, index) => (
-                  <ProjectCard
-                    key={`desktop-${project.id}-${index}`}
-                    project={project}
-                  />
+              <div className="cards-marquee-track">
+                {MARQUEE_CARDS.map((project, index) => (
+                  <ProjectCard key={`desktop-${project.id}-${index}`} project={project} />
                 ))}
               </div>
             </div>
           </div>
         </div>
       ) : (
+        /* Mobile: 1 Card Centered with Snap Scroll & Dots */
         <div className="cards-slider-mobile">
           <div
             className="cards-mobile-track"

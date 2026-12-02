@@ -6,7 +6,7 @@ const MAX_STEPS = 3;
 
 /**
  * Wires World + AsciiRenderer to a canvas: fixed-timestep loop, resize,
- * pointer input, pausing off-screen / hidden tab, and prefers-reduced-motion.
+ * pointer input, pausing off-screen / hidden tabs, and prefers-reduced-motion.
  */
 export class OceanEngine {
   private world: World;
@@ -15,6 +15,7 @@ export class OceanEngine {
   private last = 0;
   private acc = 0;
   private visible = true;
+  private cachedRect: DOMRect | null = null;
   private reducedMotion: MediaQueryList;
   private resizeObserver: ResizeObserver;
   private intersectionObserver: IntersectionObserver;
@@ -30,15 +31,19 @@ export class OceanEngine {
     this.resizeObserver.observe(canvas);
     this.intersectionObserver = new IntersectionObserver(
       ([entry]) => {
-        this.visible = entry.isIntersecting;
+        const nextVisible = entry.isIntersecting;
+        if (nextVisible === this.visible) return;
+        this.visible = nextVisible;
+        if (nextVisible) this.cachedRect = this.canvas.getBoundingClientRect();
         this.schedule();
       },
-      { threshold: 0 }
+      { rootMargin: "120px 0px" }
     );
     this.intersectionObserver.observe(canvas);
 
     this.reducedMotion.addEventListener("change", this.onMotionPreference);
     document.addEventListener("visibilitychange", this.onVisibilityChange);
+    window.addEventListener("scroll", this.invalidateRect, { passive: true });
     window.addEventListener("pointermove", this.onPointerMove, { passive: true });
     window.addEventListener("pointerdown", this.onPointerDown, { passive: true });
     document.documentElement.addEventListener("pointerleave", this.onPointerLeave);
@@ -59,17 +64,22 @@ export class OceanEngine {
     this.intersectionObserver.disconnect();
     this.reducedMotion.removeEventListener("change", this.onMotionPreference);
     document.removeEventListener("visibilitychange", this.onVisibilityChange);
+    window.removeEventListener("scroll", this.invalidateRect);
     window.removeEventListener("pointermove", this.onPointerMove);
     window.removeEventListener("pointerdown", this.onPointerDown);
     document.documentElement.removeEventListener("pointerleave", this.onPointerLeave);
     window.removeEventListener("blur", this.onPointerLeave);
   }
 
+  private invalidateRect = () => {
+    this.cachedRect = null;
+  };
+
   private resize() {
     const rect = this.canvas.getBoundingClientRect();
+    this.cachedRect = rect;
     if (rect.width < 1 || rect.height < 1) return;
-    // Cap DPR at 1.5 for crisp glyphs with ~44% less pixel fill cost on high-DPI displays
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
     this.renderer.resize(rect.width, rect.height, dpr);
     this.world.resize(rect.width, rect.height, this.renderer.cellWidth, this.renderer.cellHeight);
     this.schedule();
@@ -79,12 +89,8 @@ export class OceanEngine {
     cancelAnimationFrame(this.raf);
     this.raf = 0;
     if (this.disposed || !this.visible || document.hidden) return;
-    if (this.reducedMotion.matches) {
-      this.drawStill();
-      return;
-    }
-    this.acc = 0;
     this.last = performance.now();
+    this.acc = 0;
     this.raf = requestAnimationFrame(this.frame);
   }
 
@@ -103,7 +109,7 @@ export class OceanEngine {
       steps++;
     }
     if (steps === MAX_STEPS) this.acc = 0;
-    this.renderer.render(this.world, dt);
+    this.renderer.render(this.world, dt || STEP);
     this.raf = requestAnimationFrame(this.frame);
   };
 
@@ -124,7 +130,10 @@ export class OceanEngine {
   };
 
   private toLocal(e: PointerEvent) {
-    const rect = this.canvas.getBoundingClientRect();
+    if (!this.cachedRect) {
+      this.cachedRect = this.canvas.getBoundingClientRect();
+    }
+    const rect = this.cachedRect;
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
     const inside = x >= 0 && y >= 0 && x <= rect.width && y <= rect.height;
@@ -143,7 +152,7 @@ export class OceanEngine {
   private onPointerDown = (e: PointerEvent) => {
     if (!this.visible) return;
     const { x, y, inside } = this.toLocal(e);
-    if (inside && !this.reducedMotion.matches) this.world.splash(x, y);
+    if (inside) this.world.splash(x, y);
   };
 
   private onPointerLeave = () => {

@@ -10,6 +10,7 @@
   overflow: hidden;
   position: relative;
   background-color: #020409;
+  contain: layout style;
 }
 
 /* Smooth transition fade into #about (#000000) without a hard cut */

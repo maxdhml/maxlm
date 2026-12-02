@@ -45,6 +45,7 @@ const BIO_PARAGRAPHS = (() => {
 const About = () => {
   const sectionRef = useRef(null);
   const [isVisible, setIsVisible] = useState(false);
+  const [isSettled, setIsSettled] = useState(false);
 
   useEffect(() => {
     const el = sectionRef.current;
@@ -64,8 +65,19 @@ const About = () => {
     return () => observer.disconnect();
   }, []);
 
+  // Release temporary GPU layer hints once the reveal animation completes
+  useEffect(() => {
+    if (!isVisible) return;
+    const timer = setTimeout(() => setIsSettled(true), 1500);
+    return () => clearTimeout(timer);
+  }, [isVisible]);
+
   return (
-    <section id="about" ref={sectionRef} className={isVisible ? "is-visible" : ""}>
+    <section
+      id="about"
+      ref={sectionRef}
+      className={`${isVisible ? "is-visible" : ""} ${isSettled ? "is-settled" : ""}`.trim()}
+    >
       <div className="section-header">
         <span className="section-title">
           <span className="title-slash">/</span> me

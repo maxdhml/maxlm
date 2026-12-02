@@ -70,11 +70,10 @@
   color: #7dd3fc;
 }
 
-/* Gently deepen frosting once scrolled past the ocean hero so text below stays legible */
+/* Gently deepen glass tint once scrolled past the ocean hero (keep blur constant to avoid mid-scroll kernel rebuilds) */
 .site-nav-desktop.is-scrolled .site-nav-tabbar,
 .site-nav-desktop.is-scrolled .site-nav-toolbar .lg-toolbar-group.lg-glass {
   --lg-field-glass: rgba(16, 21, 32, 0.56);
-  --lg-blur: 10px;
 }
 
 /* Mobile menu hidden on desktop */
@@ -100,13 +99,12 @@
 
   .site-nav-mobile .lg-button {
     --lg-control-size: 42px;
-    --lg-blur: 4px;
+    --lg-blur: 10px;
     color: #f8fafc;
   }
 
   .site-nav-mobile.is-scrolled .lg-button {
     --lg-field-glass: rgba(16, 21, 32, 0.62);
-    --lg-blur: 10px;
   }
 
   .site-nav-mobile .site-nav-mobile-menu .lg-menu-card {
