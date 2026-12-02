@@ -1,9 +1,6 @@
 .ascii-sharks-container {
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  inset: 0;
   width: 100%;
   height: 100%;
   overflow: hidden;
@@ -11,6 +8,7 @@
   z-index: 1;
   user-select: none;
   background-color: #000000;
+  contain: strict;
 }
 
 .ascii-sharks-canvas {
@@ -18,6 +16,7 @@
   width: 100%;
   height: 100%;
   pointer-events: auto;
+  transform: translateZ(0);
   font-family: "Geist Mono", ui-monospace, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
   font-weight: 600;
 }

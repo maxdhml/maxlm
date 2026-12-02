@@ -32,8 +32,11 @@ const NavBar = () => {
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState("intro");
   const scrollLockUntilRef = useRef(0);
+  const scrolledRef = useRef(false);
+  const activeRef = useRef("intro");
 
   const scrollToSection = useCallback((sectionId) => {
+    activeRef.current = sectionId;
     setActiveSection(sectionId);
     scrollLockUntilRef.current = Date.now() + 750;
     const target = document.getElementById(sectionId);
@@ -43,34 +46,73 @@ const NavBar = () => {
   }, []);
 
   useEffect(() => {
-    const updateOnScroll = () => {
+    // Cache layout metrics off the scroll hot-path so scrolling triggers zero reflows
+    const layout = {
+      offsets: NAV_ITEMS.map((item) => ({ id: item.value, top: 0 })),
+      maxScroll: 0,
+      vh: window.innerHeight,
+    };
+
+    const measure = () => {
+      layout.vh = window.innerHeight;
+      layout.maxScroll = document.documentElement.scrollHeight - layout.vh;
+      layout.offsets = NAV_ITEMS.map((item) => {
+        const el = document.getElementById(item.value);
+        return { id: item.value, top: el ? el.offsetTop : 0 };
+      });
+    };
+
+    let rafId = 0;
+
+    const evaluate = () => {
+      rafId = 0;
       const y = window.scrollY;
-      setScrolled(y > 40);
+      const nextScrolled = y > 40;
+      if (nextScrolled !== scrolledRef.current) {
+        scrolledRef.current = nextScrolled;
+        setScrolled(nextScrolled);
+      }
 
       if (Date.now() < scrollLockUntilRef.current) return;
 
-      const viewportMid = y + window.innerHeight * 0.48;
-      const nearBottom =
-        window.innerHeight + y >= document.documentElement.scrollHeight - 80;
-
-      if (nearBottom) {
-        setActiveSection("projects");
-        return;
-      }
-
-      let current = "intro";
-      for (const item of NAV_ITEMS) {
-        const el = document.getElementById(item.value);
-        if (el && el.offsetTop <= viewportMid) {
-          current = item.value;
+      let nextActive = "intro";
+      if (layout.maxScroll > 0 && y >= layout.maxScroll - 80) {
+        nextActive = "projects";
+      } else {
+        const viewportMid = y + layout.vh * 0.48;
+        for (const item of layout.offsets) {
+          if (item.top <= viewportMid) {
+            nextActive = item.id;
+          }
         }
       }
-      setActiveSection(current);
+
+      if (nextActive !== activeRef.current) {
+        activeRef.current = nextActive;
+        setActiveSection(nextActive);
+      }
     };
 
-    updateOnScroll();
-    window.addEventListener("scroll", updateOnScroll, { passive: true });
-    return () => window.removeEventListener("scroll", updateOnScroll);
+    const onScroll = () => {
+      if (!rafId) {
+        rafId = requestAnimationFrame(evaluate);
+      }
+    };
+
+    measure();
+    evaluate();
+
+    const ro = new ResizeObserver(measure);
+    ro.observe(document.body);
+    window.addEventListener("resize", measure, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
+
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      ro.disconnect();
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("scroll", onScroll);
+    };
   }, []);
 
   const socialToolbarItems = [
@@ -127,7 +169,7 @@ const NavBar = () => {
   ];
 
   return (
-    <header className="site-nav-wrap">
+    <header className="site-nav-wrap" data-glisse-refraction="off">
       {/* Desktop: Glisse Liquid Glass TabBar + Social Toolbar */}
       <div className={`site-nav-desktop ${scrolled ? "is-scrolled" : ""}`}>
         <Toolbar

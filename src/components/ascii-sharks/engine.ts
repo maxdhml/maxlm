@@ -2,11 +2,11 @@ import { AsciiRenderer } from "./renderer";
 import { World, type SharkSpec } from "./world";
 
 const STEP = 1 / 60;
-const MAX_STEPS = 4;
+const MAX_STEPS = 3;
 
 /**
  * Wires World + AsciiRenderer to a canvas: fixed-timestep loop, resize,
- * pointer input, pausing off-screen, and prefers-reduced-motion.
+ * pointer input, pausing off-screen / hidden tab, and prefers-reduced-motion.
  */
 export class OceanEngine {
   private world: World;
@@ -28,13 +28,17 @@ export class OceanEngine {
 
     this.resizeObserver = new ResizeObserver(() => this.resize());
     this.resizeObserver.observe(canvas);
-    this.intersectionObserver = new IntersectionObserver(([entry]) => {
-      this.visible = entry.isIntersecting;
-      this.schedule();
-    });
+    this.intersectionObserver = new IntersectionObserver(
+      ([entry]) => {
+        this.visible = entry.isIntersecting;
+        this.schedule();
+      },
+      { threshold: 0 }
+    );
     this.intersectionObserver.observe(canvas);
 
     this.reducedMotion.addEventListener("change", this.onMotionPreference);
+    document.addEventListener("visibilitychange", this.onVisibilityChange);
     window.addEventListener("pointermove", this.onPointerMove, { passive: true });
     window.addEventListener("pointerdown", this.onPointerDown, { passive: true });
     document.documentElement.addEventListener("pointerleave", this.onPointerLeave);
@@ -54,6 +58,7 @@ export class OceanEngine {
     this.resizeObserver.disconnect();
     this.intersectionObserver.disconnect();
     this.reducedMotion.removeEventListener("change", this.onMotionPreference);
+    document.removeEventListener("visibilitychange", this.onVisibilityChange);
     window.removeEventListener("pointermove", this.onPointerMove);
     window.removeEventListener("pointerdown", this.onPointerDown);
     document.documentElement.removeEventListener("pointerleave", this.onPointerLeave);
@@ -63,7 +68,8 @@ export class OceanEngine {
   private resize() {
     const rect = this.canvas.getBoundingClientRect();
     if (rect.width < 1 || rect.height < 1) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // Cap DPR at 1.5 for crisp glyphs with ~44% less pixel fill cost on high-DPI displays
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     this.renderer.resize(rect.width, rect.height, dpr);
     this.world.resize(rect.width, rect.height, this.renderer.cellWidth, this.renderer.cellHeight);
     this.schedule();
@@ -71,13 +77,23 @@ export class OceanEngine {
 
   private schedule() {
     cancelAnimationFrame(this.raf);
-    if (this.disposed) return;
+    this.raf = 0;
+    if (this.disposed || !this.visible || document.hidden) return;
+    if (this.reducedMotion.matches) {
+      this.drawStill();
+      return;
+    }
+    this.acc = 0;
     this.last = performance.now();
     this.raf = requestAnimationFrame(this.frame);
   }
 
   private frame = (now: number) => {
-    const dt = Math.min(0.1, (now - this.last) / 1000);
+    if (this.disposed || !this.visible || document.hidden) {
+      this.raf = 0;
+      return;
+    }
+    const dt = Math.min(0.05, Math.max(0, (now - this.last) / 1000));
     this.last = now;
     this.acc += dt;
     let steps = 0;
@@ -103,6 +119,10 @@ export class OceanEngine {
     this.schedule();
   };
 
+  private onVisibilityChange = () => {
+    this.schedule();
+  };
+
   private toLocal(e: PointerEvent) {
     const rect = this.canvas.getBoundingClientRect();
     const x = e.clientX - rect.left;
@@ -112,6 +132,7 @@ export class OceanEngine {
   }
 
   private onPointerMove = (e: PointerEvent) => {
+    if (!this.visible) return;
     const { x, y, inside } = this.toLocal(e);
     const p = this.world.pointer;
     p.x = x;
@@ -120,6 +141,7 @@ export class OceanEngine {
   };
 
   private onPointerDown = (e: PointerEvent) => {
+    if (!this.visible) return;
     const { x, y, inside } = this.toLocal(e);
     if (inside && !this.reducedMotion.matches) this.world.splash(x, y);
   };

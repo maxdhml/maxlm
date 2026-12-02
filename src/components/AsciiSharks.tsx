@@ -28,7 +28,7 @@ const AsciiSharks: React.FC<AsciiSharksProps> = ({ sharks }) => {
 
   return (
     <div className="ascii-sharks-container" aria-hidden="true">
-      <canvas ref={canvasRef} className="ascii-sharks-canvas" data-glisse-backdrop />
+      <canvas ref={canvasRef} className="ascii-sharks-canvas" />
     </div>
   );
 };

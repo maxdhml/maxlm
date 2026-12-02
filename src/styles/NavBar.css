@@ -26,7 +26,7 @@
   --lg-tab-inset: 4px;
   --lg-lens-grow-x: 24px;
   --lg-lens-grow-y: 16px;
-  --lg-blur: 6px;
+  --lg-blur: 10px;
   --lg-tab-well: rgba(255, 255, 255, 0.14);
   --lg-tab-selected: #ffffff;
   font-family: var(--font-sans);
@@ -53,7 +53,7 @@
   border-radius: 19px;
   padding: 0 5px;
   gap: 2px;
-  --lg-blur: 6px;
+  --lg-blur: 10px;
 }
 
 .site-nav-toolbar .lg-toolbar-item {
@@ -74,7 +74,7 @@
 .site-nav-desktop.is-scrolled .site-nav-tabbar,
 .site-nav-desktop.is-scrolled .site-nav-toolbar .lg-toolbar-group.lg-glass {
   --lg-field-glass: rgba(16, 21, 32, 0.56);
-  --lg-blur: 14px;
+  --lg-blur: 10px;
 }
 
 /* Mobile menu hidden on desktop */
@@ -100,13 +100,13 @@
 
   .site-nav-mobile .lg-button {
     --lg-control-size: 42px;
-    --lg-blur: 6px;
+    --lg-blur: 4px;
     color: #f8fafc;
   }
 
   .site-nav-mobile.is-scrolled .lg-button {
     --lg-field-glass: rgba(16, 21, 32, 0.62);
-    --lg-blur: 14px;
+    --lg-blur: 10px;
   }
 
   .site-nav-mobile .site-nav-mobile-menu .lg-menu-card {

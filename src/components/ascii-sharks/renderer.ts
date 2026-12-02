@@ -269,6 +269,7 @@ export function paintGrid(g: CanvasRenderingContext2D, W: number, H: number, cw:
 export class AsciiRenderer {
   private ctx: CanvasRenderingContext2D;
   private bg: HTMLCanvasElement;
+  private bloomSprite: HTMLCanvasElement;
   private dpr = 1;
   private width = 0;
   private height = 0;
@@ -287,6 +288,8 @@ export class AsciiRenderer {
   private bucketOf = new Uint8Array(0);
   private bucketOrder = new Int32Array(0);
   private bucketCounts = new Int32Array(DOT_RGB.length * ALPHA_LEVELS + 1);
+  private bucketStarts = new Int32Array(DOT_RGB.length * ALPHA_LEVELS + 1);
+  private bucketCursor = new Int32Array(DOT_RGB.length * ALPHA_LEVELS + 1);
   private dotStyles: string[] = [];
 
   private sharkFlag = new Uint8Array(0);
@@ -298,6 +301,10 @@ export class AsciiRenderer {
   private sharkShadow = new Uint8Array(0);
   private spine = new Float32Array(SHARK_NODES * 2);
   private arc = new Float32Array(SHARK_NODES);
+  private segSx = new Float32Array(SHARK_NODES);
+  private segSy = new Float32Array(SHARK_NODES);
+  private segLen = new Float32Array(SHARK_NODES);
+  private segInvLen2 = new Float32Array(SHARK_NODES);
   private arcTotal = 1;
   private shape = SHAPES.classic;
   private sharkId = 0;
@@ -322,6 +329,19 @@ export class AsciiRenderer {
     if (!ctx) throw new Error("2D canvas unavailable");
     this.ctx = ctx;
     this.bg = document.createElement("canvas");
+    this.bloomSprite = document.createElement("canvas");
+    this.bloomSprite.width = 192;
+    this.bloomSprite.height = 192;
+    const bgCtx = this.bloomSprite.getContext("2d");
+    if (bgCtx) {
+      const bloom = bgCtx.createRadialGradient(96, 96, 0, 96, 96, 96);
+      bloom.addColorStop(0, "rgba(56, 189, 248, 0.32)");
+      bloom.addColorStop(0.35, "rgba(14, 165, 233, 0.18)");
+      bloom.addColorStop(0.7, "rgba(30, 64, 175, 0.06)");
+      bloom.addColorStop(1, "rgba(2, 6, 23, 0)");
+      bgCtx.fillStyle = bloom;
+      bgCtx.fillRect(0, 0, 192, 192);
+    }
 
     for (let c = 0; c < DOT_RGB.length; c++) {
       const [r, g, b] = DOT_RGB[c];
@@ -419,24 +439,14 @@ export class AsciiRenderer {
     ctx.drawImage(this.bg, 0, 0);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    // Luminous volumetric bloom behind each swimming shark
+    // Luminous volumetric bloom behind each swimming shark (pre-rendered sprite)
     for (const shark of world.sharks) {
       if (shark.nodes.length >= 6) {
         const sx = shark.nodes[4];
         const sy = shark.nodes[5];
         if (Number.isFinite(sx) && Number.isFinite(sy)) {
           const rad = Math.max(90, shark.length * 0.85);
-          const bloom = ctx.createRadialGradient(sx, sy, 0, sx, sy, rad);
-          bloom.addColorStop(0, "rgba(56, 189, 248, 0.32)");
-          bloom.addColorStop(0.35, "rgba(14, 165, 233, 0.18)");
-          bloom.addColorStop(0.7, "rgba(30, 64, 175, 0.06)");
-          bloom.addColorStop(1, "rgba(2, 6, 23, 0)");
-          ctx.save();
-          ctx.fillStyle = bloom;
-          ctx.beginPath();
-          ctx.arc(sx, sy, rad, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
+          ctx.drawImage(this.bloomSprite, sx - rad, sy - rad, rad * 2, rad * 2);
         }
       }
     }
@@ -535,32 +545,43 @@ export class AsciiRenderer {
    * Writes hit* fields and returns whether the point is on the shark.
    */
   private sampleShark(px: number, py: number, L: number) {
-    const { spine, arc } = this;
+    const { spine, arc, segSx, segSy, segLen, segInvLen2 } = this;
     const N = SHARK_NODES;
     let best = Infinity;
-    let bestS = 0;
-    let bestSign = 1;
-    let bestNx = 0;
-    let bestNy = 0;
+    let bestK = 0;
+    let bestU = 0;
     for (let k = 0; k < N - 1; k++) {
       const ax = spine[k * 2];
       const ay = spine[k * 2 + 1];
-      const sx = spine[(k + 1) * 2] - ax;
-      const sy = spine[(k + 1) * 2 + 1] - ay;
-      const len2 = sx * sx + sy * sy || 1;
-      const u = clamp(((px - ax) * sx + (py - ay) * sy) / len2, 0, 1);
-      const qx = ax + sx * u;
-      const qy = ay + sy * u;
-      const d2 = (px - qx) ** 2 + (py - qy) ** 2;
+      const sx = segSx[k];
+      const sy = segSy[k];
+      const u = clamp(((px - ax) * sx + (py - ay) * sy) * segInvLen2[k], 0, 1);
+      const dx = px - (ax + sx * u);
+      const dy = py - (ay + sy * u);
+      const d2 = dx * dx + dy * dy;
       if (d2 < best) {
         best = d2;
-        const len = Math.sqrt(len2);
-        bestS = (arc[k] + u * len) / this.arcTotal;
-        bestSign = sx * (py - ay) - sy * (px - ax) >= 0 ? 1 : -1;
-        bestNx = (-sy / len) * bestSign;
-        bestNy = (sx / len) * bestSign;
+        bestK = k;
+        bestU = u;
       }
     }
+
+    const maxReach = L * 0.34;
+    if (best > maxReach * maxReach) {
+      this.hitDist = Math.sqrt(best);
+      return false;
+    }
+
+    const ax = spine[bestK * 2];
+    const ay = spine[bestK * 2 + 1];
+    const sx = segSx[bestK];
+    const sy = segSy[bestK];
+    const len = segLen[bestK];
+    const bestS = (arc[bestK] + bestU * len) / this.arcTotal;
+    const bestSign = sx * (py - ay) - sy * (px - ax) >= 0 ? 1 : -1;
+    const invLen = 1 / len;
+    const bestNx = -sy * invLen * bestSign;
+    const bestNy = sx * invLen * bestSign;
 
     const a = Math.sqrt(best);
     const s = bestS;
@@ -701,10 +722,16 @@ export class AsciiRenderer {
         spine[k * 2 + 1] = n[k * 2 + 1] + tx * off;
       }
       arc[0] = 0;
-      for (let k = 1; k < N; k++) {
-        arc[k] =
-          arc[k - 1] +
-          Math.hypot(spine[k * 2] - spine[(k - 1) * 2], spine[k * 2 + 1] - spine[(k - 1) * 2 + 1]);
+      for (let k = 0; k < N - 1; k++) {
+        const sx = spine[(k + 1) * 2] - spine[k * 2];
+        const sy = spine[(k + 1) * 2 + 1] - spine[k * 2 + 1];
+        const len2 = sx * sx + sy * sy || 1;
+        const len = Math.sqrt(len2);
+        this.segSx[k] = sx;
+        this.segSy[k] = sy;
+        this.segLen[k] = len;
+        this.segInvLen2[k] = 1 / len2;
+        arc[k + 1] = arc[k] + len;
       }
       this.arcTotal = arc[N - 1] || 1;
 
@@ -732,7 +759,9 @@ export class AsciiRenderer {
       const r1 = Math.min(rows - 1, Math.floor((maxY + reach) / ch));
       if (c0 > c1 || r0 > r1) continue;
 
-      const skipBeyond = reach + Math.hypot(cw, ch);
+      const cellDiag = Math.hypot(cw, ch);
+      const finReach = Math.max(this.finTipLeft, this.finTipRight, L * 0.14) + cellDiag;
+      const bodyHalf = L * 0.12 + cellDiag;
       const shadowDc = Math.round((L * 0.035) / cw) + 1;
       const shadowDr = Math.round((L * 0.02) / ch) + 1;
 
@@ -741,15 +770,23 @@ export class AsciiRenderer {
           const x = c * cw;
           const y = r * ch;
           const centerHit = this.sampleShark(x + cw / 2, y + ch / 2, L);
-          if (!centerHit && this.hitDist > skipBeyond) continue;
+          if (!centerHit) {
+            const distLimit = this.hitS < 0.72 ? finReach : bodyHalf;
+            if (this.hitDist > distLimit) continue;
+          }
           const flag = this.hitFlag;
           const shade = this.hitShade;
           const s = this.hitS;
           const v = this.hitV;
 
-          let hits = centerHit ? 1 : 0;
-          for (let k = 0; k < SUBSAMPLES.length; k += 2) {
-            if (this.sampleShark(x + SUBSAMPLES[k] * cw, y + SUBSAMPLES[k + 1] * ch, L)) hits++;
+          let hits: number;
+          if (centerHit && flag === FLAG_BODY && this.hitDist < L * 0.045) {
+            hits = 5;
+          } else {
+            hits = centerHit ? 1 : 0;
+            for (let k = 0; k < SUBSAMPLES.length; k += 2) {
+              if (this.sampleShark(x + SUBSAMPLES[k] * cw, y + SUBSAMPLES[k + 1] * ch, L)) hits++;
+            }
           }
           if (hits === 0) continue;
           const coverage = hits / 5;
@@ -831,19 +868,16 @@ export class AsciiRenderer {
       level *= dim;
 
       // Luminous sapphire & cyan oceanic cell tile fill
-      ctx.fillStyle = `rgb(${Math.min(255, Math.round(level * 0.16 * tr))},${Math.min(255, Math.round(level * 0.48 * tg + 14))},${Math.min(255, Math.round(level * 0.95 * tb + 36))})`;
+      if (flag === FLAG_RIDGE) {
+        ctx.fillStyle = "rgb(56,178,242)";
+      } else {
+        ctx.fillStyle = `rgb(${Math.min(255, Math.round(level * 0.16 * tr))},${Math.min(255, Math.round(level * 0.48 * tg + 14))},${Math.min(255, Math.round(level * 0.95 * tb + 36))})`;
+      }
       ctx.fillRect(x + 1, y + 1, cw - 1, ch - 1);
 
-      ctx.save();
       let color: string;
-      if (flag === FLAG_EYE) {
+      if (flag === FLAG_EYE || flag === FLAG_RIDGE) {
         color = "#ffffff";
-        ctx.shadowColor = "rgba(56, 189, 248, 0.95)";
-        ctx.shadowBlur = 8;
-      } else if (flag === FLAG_RIDGE) {
-        color = "#ffffff";
-        ctx.shadowColor = "rgba(56, 189, 248, 0.9)";
-        ctx.shadowBlur = 9;
       } else if (flag === FLAG_MARK) {
         color = "#0284c7";
       } else if (roll < 0.1) {
@@ -855,7 +889,6 @@ export class AsciiRenderer {
       }
       ctx.fillStyle = color;
       ctx.fillText(glyph, x + cw / 2, y + ch / 2 + 1);
-      ctx.restore();
     }
   }
 
@@ -944,10 +977,16 @@ export class AsciiRenderer {
       bucketCounts[bucket]++;
     }
 
-    // Counting sort cells by bucket.
-    const starts = new Int32Array(bucketCounts.length);
-    for (let b = 1; b < bucketCounts.length; b++) starts[b] = starts[b - 1] + bucketCounts[b - 1];
-    const cursor = starts.slice();
+    // Counting sort cells by bucket using pre-allocated buffers (zero GC per frame).
+    const starts = this.bucketStarts;
+    const cursor = this.bucketCursor;
+    starts[0] = 0;
+    cursor[0] = 0;
+    for (let b = 1; b < bucketCounts.length; b++) {
+      const nextStart = starts[b - 1] + bucketCounts[b - 1];
+      starts[b] = nextStart;
+      cursor[b] = nextStart;
+    }
     for (let i = 0; i < n; i++) {
       const b = bucketOf[i];
       if (b !== SKIP) bucketOrder[cursor[b]++] = i;
