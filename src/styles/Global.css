@@ -19,3 +19,32 @@
   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --yellow: #ffffff;
 }
+
+/* Harmonize Glisse Liquid Glass optics with the dark obsidian + cyan aesthetic */
+[data-theme="dark"] {
+  --lg-fill: #38bdf8;
+  --lg-ring: rgba(56, 189, 248, 0.55);
+  --lg-glass: rgba(24, 32, 48, 0.44);
+  --lg-glass-active: rgba(52, 68, 96, 0.52);
+  --lg-field-glass: rgba(180, 215, 255, 0.09);
+  --lg-field-glass-active: rgba(200, 230, 255, 0.17);
+  --lg-field-saturate: 1.9;
+  --lg-field-gain: 1.18;
+  --lg-field-shine: 0.42;
+  --lg-field-outline: rgba(255, 255, 255, 0.11);
+  --lg-edge: rgba(255, 255, 255, 0.14);
+  --lg-rim-shine: 0.34;
+  --lg-tab-well: rgba(255, 255, 255, 0.14);
+  --lg-surface: rgba(14, 18, 28, 0.72);
+  --lg-shadow: rgba(0, 0, 0, 0.65);
+}
+
+/* Keep Glisse Liquid Glass optical refraction active when Windows disables OS transparency */
+@media (prefers-reduced-transparency: reduce) {
+  .site-nav-wrap .lg-glass:not(.lg-tab-lens):not([data-within]):not([data-drawn="whole"]) {
+    background-color: var(--lg-glass);
+    background-image: var(--lg-rim, none);
+    -webkit-backdrop-filter: blur(var(--lg-blur, 3px)) var(--lg-filter, var(--lg-finish));
+    backdrop-filter: blur(var(--lg-blur, 3px)) var(--lg-filter, var(--lg-finish));
+  }
+}

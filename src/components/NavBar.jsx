@@ -1,25 +1,53 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
+import { TabBar, Toolbar, Menu } from "glisse";
 import EmailRoundedIcon from "@mui/icons-material/EmailRounded";
 import LinkedInIcon from "@mui/icons-material/LinkedIn";
 import GitHubIcon from "@mui/icons-material/GitHub";
 import "../styles/NavBar.css";
 
 const NAV_ITEMS = [
-  { id: "intro", label: "home" },
-  { id: "about", label: "me" },
-  { id: "projects", label: "projects" },
+  { value: "intro", label: "home" },
+  { value: "about", label: "me" },
+  { value: "projects", label: "projects" },
 ];
 
+const MenuBarsIcon = () => (
+  <svg
+    width="18"
+    height="18"
+    viewBox="0 0 18 18"
+    fill="none"
+    aria-hidden="true"
+  >
+    <path
+      d="M3 6.25H15M3 11.75H15"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+    />
+  </svg>
+);
+
 const NavBar = () => {
-  const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState("intro");
-  const navRef = useRef(null);
+  const scrollLockUntilRef = useRef(0);
+
+  const scrollToSection = useCallback((sectionId) => {
+    setActiveSection(sectionId);
+    scrollLockUntilRef.current = Date.now() + 750;
+    const target = document.getElementById(sectionId);
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, []);
 
   useEffect(() => {
     const updateOnScroll = () => {
       const y = window.scrollY;
       setScrolled(y > 40);
+
+      if (Date.now() < scrollLockUntilRef.current) return;
 
       const viewportMid = y + window.innerHeight * 0.48;
       const nearBottom =
@@ -32,9 +60,9 @@ const NavBar = () => {
 
       let current = "intro";
       for (const item of NAV_ITEMS) {
-        const el = document.getElementById(item.id);
+        const el = document.getElementById(item.value);
         if (el && el.offsetTop <= viewportMid) {
-          current = item.id;
+          current = item.value;
         }
       }
       setActiveSection(current);
@@ -45,144 +73,89 @@ const NavBar = () => {
     return () => window.removeEventListener("scroll", updateOnScroll);
   }, []);
 
-  useEffect(() => {
-    if (!menuOpen) return;
+  const socialToolbarItems = [
+    {
+      label: "Email",
+      icon: <EmailRoundedIcon style={{ fontSize: 17 }} />,
+      href: "mailto:max.dhml@gmail.com",
+    },
+    {
+      label: "GitHub",
+      icon: <GitHubIcon style={{ fontSize: 16 }} />,
+      href: "https://github.com/maxdhml",
+      target: "_blank",
+    },
+    {
+      label: "LinkedIn",
+      icon: <LinkedInIcon style={{ fontSize: 18 }} />,
+      href: "https://www.linkedin.com/in/maxime-duhamel-98512b386/",
+      target: "_blank",
+    },
+  ];
 
-    const handleClickOutside = (e) => {
-      if (navRef.current && !navRef.current.contains(e.target)) {
-        setMenuOpen(false);
-      }
-    };
-
-    const handleKeyDown = (e) => {
-      if (e.key === "Escape") setMenuOpen(false);
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [menuOpen]);
+  const mobileMenuItems = [
+    ...NAV_ITEMS.map((item) => ({
+      label: item.label,
+      onSelect: () => scrollToSection(item.value),
+    })),
+    "separator",
+    {
+      label: "Email",
+      icon: <EmailRoundedIcon style={{ fontSize: 16 }} />,
+      onSelect: () => {
+        window.location.href = "mailto:max.dhml@gmail.com";
+      },
+    },
+    {
+      label: "GitHub",
+      icon: <GitHubIcon style={{ fontSize: 15 }} />,
+      onSelect: () => {
+        window.open("https://github.com/maxdhml", "_blank", "noopener,noreferrer");
+      },
+    },
+    {
+      label: "LinkedIn",
+      icon: <LinkedInIcon style={{ fontSize: 16 }} />,
+      onSelect: () => {
+        window.open(
+          "https://www.linkedin.com/in/maxime-duhamel-98512b386/",
+          "_blank",
+          "noopener,noreferrer"
+        );
+      },
+    },
+  ];
 
   return (
-    <header className="site-nav-wrap" ref={navRef}>
-      {/* Desktop compact floating capsule */}
-      <nav
-        className={`site-nav-pill ${scrolled ? "is-scrolled" : ""}`}
-        aria-label="Primary navigation"
-      >
-        <div className="site-nav-links">
-          {NAV_ITEMS.map((item) => (
-            <a
-              key={item.id}
-              href={`#${item.id}`}
-              className={`site-nav-link ${activeSection === item.id ? "is-active" : ""}`}
-            >
-              {item.label}
-            </a>
-          ))}
-        </div>
+    <header className="site-nav-wrap">
+      {/* Desktop: Glisse Liquid Glass TabBar + Social Toolbar */}
+      <div className={`site-nav-desktop ${scrolled ? "is-scrolled" : ""}`}>
+        <Toolbar
+          className="site-nav-toolbar"
+          aria-label="Primary navigation"
+          items={[
+            <TabBar
+              key="nav-tabs"
+              className="site-nav-tabbar"
+              items={NAV_ITEMS}
+              value={activeSection}
+              onValueChange={scrollToSection}
+              aria-label="Sections"
+            />,
+            socialToolbarItems,
+          ]}
+        />
+      </div>
 
-        <span className="site-nav-divider" aria-hidden="true" />
-
-        <div className="site-nav-socials">
-          <a
-            href="mailto:max.dhml@gmail.com"
-            className="site-nav-icon"
-            aria-label="Email"
-          >
-            <EmailRoundedIcon style={{ fontSize: 17 }} />
-          </a>
-          <a
-            href="https://github.com/maxdhml"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="site-nav-icon"
-            aria-label="GitHub"
-          >
-            <GitHubIcon style={{ fontSize: 16 }} />
-          </a>
-          <a
-            href="https://www.linkedin.com/in/maxime-duhamel-98512b386/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="site-nav-icon"
-            aria-label="LinkedIn"
-          >
-            <LinkedInIcon style={{ fontSize: 18 }} />
-          </a>
-        </div>
-      </nav>
-
-      {/* Mobile minimal floating trigger & dropdown (no empty full-width bar) */}
-      <div className="site-nav-mobile">
-        <button
-          type="button"
-          className={`mobile-menu-trigger ${menuOpen ? "is-open" : ""} ${scrolled ? "is-scrolled" : ""}`}
-          aria-expanded={menuOpen}
-          aria-controls="mobile-nav-drawer"
-          aria-label={menuOpen ? "Close menu" : "Open menu"}
-          onClick={() => setMenuOpen((prev) => !prev)}
-        >
-          <span className="trigger-line" />
-          <span className="trigger-line" />
-        </button>
-
-        <nav
-          id="mobile-nav-drawer"
-          className={`mobile-nav-drawer ${menuOpen ? "is-open" : ""}`}
-          aria-label="Mobile navigation"
-          aria-hidden={!menuOpen}
-        >
-          <div className="mobile-nav-links">
-            {NAV_ITEMS.map((item) => (
-              <a
-                key={item.id}
-                href={`#${item.id}`}
-                tabIndex={menuOpen ? 0 : -1}
-                className={`mobile-nav-link ${activeSection === item.id ? "is-active" : ""}`}
-                onClick={() => setMenuOpen(false)}
-              >
-                {item.label}
-              </a>
-            ))}
-          </div>
-          <div className="mobile-nav-socials">
-            <a
-              href="mailto:max.dhml@gmail.com"
-              className="site-nav-icon"
-              aria-label="Email"
-              tabIndex={menuOpen ? 0 : -1}
-              onClick={() => setMenuOpen(false)}
-            >
-              <EmailRoundedIcon style={{ fontSize: 18 }} />
-            </a>
-            <a
-              href="https://github.com/maxdhml"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="site-nav-icon"
-              aria-label="GitHub"
-              tabIndex={menuOpen ? 0 : -1}
-              onClick={() => setMenuOpen(false)}
-            >
-              <GitHubIcon style={{ fontSize: 17 }} />
-            </a>
-            <a
-              href="https://www.linkedin.com/in/maxime-duhamel-98512b386/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="site-nav-icon"
-              aria-label="LinkedIn"
-              tabIndex={menuOpen ? 0 : -1}
-              onClick={() => setMenuOpen(false)}
-            >
-              <LinkedInIcon style={{ fontSize: 19 }} />
-            </a>
-          </div>
-        </nav>
+      {/* Mobile: Glisse morphing Liquid Glass Menu */}
+      <div className={`site-nav-mobile ${scrolled ? "is-scrolled" : ""}`}>
+        <Menu
+          className="site-nav-mobile-menu"
+          aria-label="Navigation menu"
+          align="end"
+          icon={<MenuBarsIcon />}
+          items={mobileMenuItems}
+        />
       </div>
     </header>
   );

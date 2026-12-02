@@ -2,9 +2,30 @@
   width: 100%;
   padding: 80px 0 116px 0;
   position: relative;
+  overflow: clip;
+}
+
+/* Whisper-subtle dark ambient light behind the cards so Liquid Glass rims catch natural depth */
+.projects-ambient-backdrop {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  transform: translate(-50%, -50%);
+  width: min(920px, 90vw);
+  height: 280px;
+  background: radial-gradient(
+    ellipse 55% 60% at 50% 50%,
+    rgba(56, 189, 248, 0.065) 0%,
+    rgba(99, 102, 241, 0.03) 45%,
+    transparent 75%
+  );
+  pointer-events: none;
+  z-index: 0;
 }
 
 .projects-inner {
+  position: relative;
+  z-index: 1;
   margin: 0 auto;
   max-width: 1000px;
 }
@@ -18,13 +39,14 @@
    ======================================================== */
 .cards-marquee-wrapper {
   position: relative;
+  z-index: 1;
   width: 100%;
   overflow: hidden;
 }
 
 .cards-marquee-mask {
   width: 100%;
-  padding: 24px 0 36px 0;
+  padding: 26px 0 38px 0;
   mask-image: linear-gradient(
     to right,
     transparent 0%,
@@ -70,84 +92,82 @@
 }
 
 /* ========================================================
-   PHYSICAL METALLIC CARD DESIGN
+   GLISSE LIQUID GLASS CARD DESIGN
    ======================================================== */
-.metal-project-card {
+.project-card-link {
+  display: block;
+  flex-shrink: 0;
+  text-decoration: none;
+  border-radius: 20px;
+  outline: none;
+  transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.project-card-link:hover {
+  transform: translateY(-5px);
+}
+
+.project-card-link:focus-visible {
+  outline: 2px solid rgba(56, 189, 248, 0.6);
+  outline-offset: 4px;
+}
+
+.metal-project-card.lg-glass {
   position: relative;
   width: 332px;
   height: 222px;
-  flex-shrink: 0;
-  border-radius: 18px;
+  border-radius: 20px;
   padding: 18px 22px 20px;
-  text-decoration: none;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   cursor: pointer;
-  user-select: none;
   overflow: hidden;
 
-  /* Matte dark titanium surface */
-  background: radial-gradient(
-    ellipse 85% 65% at 50% 0%,
-    #1b1d24 0%,
-    #101217 58%,
-    #090a0e 100%
-  );
+  /* Glisse Liquid Glass optical tokens harmonized for dark titanium */
+  --lg-glass: rgba(16, 19, 27, 0.62);
+  --lg-glass-active: rgba(28, 35, 50, 0.72);
+  --lg-blur: 14px;
+  --lg-saturate: 1.65;
+  --lg-rim-shine: 0.3;
+  --lg-edge: rgba(255, 255, 255, 0.13);
 
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow:
-    0 12px 30px -10px rgba(0, 0, 0, 0.78),
-    inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  /* Preserve Glisse's live painted optical rim (--lg-rim) layered over subtle dark depth */
+  background-color: var(--lg-glass);
+  background-image:
+    var(--lg-rim, none),
+    radial-gradient(
+      ellipse 85% 65% at 50% 0%,
+      rgba(38, 44, 60, 0.34) 0%,
+      rgba(14, 16, 22, 0.2) 60%,
+      rgba(6, 7, 10, 0.45) 100%
+    );
+  background-size: 100% 100%, 100% 100%;
+  -webkit-backdrop-filter: blur(var(--lg-blur, 14px)) var(--lg-filter, var(--lg-finish));
+  backdrop-filter: blur(var(--lg-blur, 14px)) var(--lg-filter, var(--lg-finish));
 
+  box-shadow: 0 14px 32px -12px rgba(0, 0, 0, 0.82);
   transition:
-    transform 0.32s cubic-bezier(0.16, 1, 0.3, 1),
     box-shadow 0.32s ease,
-    border-color 0.32s ease;
+    background-color 0.25s ease;
 }
 
-.metal-project-card:focus {
-  outline: none;
+.metal-project-card.lg-glass[data-rim] {
+  box-shadow: 0 14px 32px -12px rgba(0, 0, 0, 0.82);
 }
 
-.metal-project-card:focus-visible {
-  outline: 2px solid rgba(56, 189, 248, 0.55);
-  outline-offset: 3px;
+.project-card-link:hover .metal-project-card.lg-glass {
+  box-shadow: 0 22px 46px -14px rgba(0, 0, 0, 0.92);
 }
 
-.metal-project-card:hover {
-  transform: translateY(-5px);
-  border-color: rgba(255, 255, 255, 0.2);
-  box-shadow:
-    0 22px 44px -14px rgba(0, 0, 0, 0.9),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2);
-}
-
-/* Subtle metallic brushed top sheen */
-.card-metal-sheen {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent 10%,
-    rgba(255, 255, 255, 0.24) 50%,
-    transparent 90%
-  );
-  pointer-events: none;
-  transition: opacity 0.32s ease;
-}
-
-/* Restrained ambient accent wash behind artwork on hover */
+/* Restrained internal ambient accent wash behind artwork on hover */
 .card-ambient-glow {
   position: absolute;
   inset: 0;
   background: radial-gradient(
-    circle 130px at 50% 48%,
+    circle 135px at 50% 48%,
     var(--accent-color, #38bdf8) 0%,
-    transparent 75%
+    transparent 74%
   );
   opacity: 0;
   pointer-events: none;
@@ -155,8 +175,8 @@
   mix-blend-mode: screen;
 }
 
-.metal-project-card:hover .card-ambient-glow {
-  opacity: 0.09;
+.project-card-link:hover .card-ambient-glow {
+  opacity: 0.1;
 }
 
 /* Minimal top metadata bar */
@@ -173,11 +193,11 @@
   font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.06em;
-  color: rgba(148, 163, 184, 0.56);
+  color: rgba(148, 163, 184, 0.58);
   transition: color 0.25s ease;
 }
 
-.metal-project-card:hover .card-index {
+.project-card-link:hover .card-index {
   color: var(--accent-color, #38bdf8);
 }
 
@@ -185,13 +205,13 @@
   font-family: var(--font-sans);
   font-size: 14px;
   line-height: 1;
-  color: rgba(148, 163, 184, 0.4);
+  color: rgba(148, 163, 184, 0.44);
   transition:
     color 0.25s ease,
     transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.metal-project-card:hover .card-external-arrow {
+.project-card-link:hover .card-external-arrow {
   color: #f8fafc;
   transform: translate(2px, -2px);
 }
@@ -215,7 +235,7 @@
   transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.metal-project-card:hover .card-artwork-svg {
+.project-card-link:hover .card-artwork-svg {
   transform: scale(1.045);
 }
 
@@ -247,7 +267,7 @@
   transition: color 0.25s ease;
 }
 
-.metal-project-card:hover .card-project-subtitle {
+.project-card-link:hover .card-project-subtitle {
   color: #b4bece;
 }
 
@@ -275,6 +295,8 @@
   }
 
   .cards-slider-mobile {
+    position: relative;
+    z-index: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -314,11 +336,11 @@
     transform: scale(1);
   }
 
-  .metal-project-card {
+  .metal-project-card.lg-glass {
     width: var(--mobile-card-width);
     height: clamp(196px, 54vw, 214px);
     padding: 16px 18px 18px;
-    border-radius: 18px;
+    border-radius: 20px;
   }
 
   .card-project-title {

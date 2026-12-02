@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import { Glass } from "glisse";
 import "../styles/Projects.css";
 import FadeInSection from "./FadeInSection";
 import {
@@ -78,29 +79,29 @@ const ProjectCard = ({ project }) => {
       href={project.link}
       target="_blank"
       rel="noopener noreferrer"
-      className="metal-project-card"
+      className="project-card-link"
       style={{ "--accent-color": project.accent }}
     >
-      {/* Subtle metallic sheen line */}
-      <div className="card-metal-sheen" aria-hidden="true" />
-      <div className="card-ambient-glow" aria-hidden="true" />
+      <Glass interactive className="metal-project-card">
+        <div className="card-ambient-glow" aria-hidden="true" />
 
-      {/* Minimal top index & external cue */}
-      <div className="card-top-meta">
-        <span className="card-index">{project.index}</span>
-        <span className="card-external-arrow" aria-hidden="true">↗</span>
-      </div>
+        {/* Minimal top index & external cue */}
+        <div className="card-top-meta">
+          <span className="card-index">{project.index}</span>
+          <span className="card-external-arrow" aria-hidden="true">↗</span>
+        </div>
 
-      {/* Artwork */}
-      <div className="card-artwork-container">
-        {project.artwork}
-      </div>
+        {/* Artwork */}
+        <div className="card-artwork-container">
+          {project.artwork}
+        </div>
 
-      {/* Minimal Bottom Info */}
-      <div className="card-bottom-info">
-        <h3 className="card-project-title">{project.title}</h3>
-        <span className="card-project-subtitle">{project.subtitle}</span>
-      </div>
+        {/* Minimal Bottom Info */}
+        <div className="card-bottom-info">
+          <h3 className="card-project-title">{project.title}</h3>
+          <span className="card-project-subtitle">{project.subtitle}</span>
+        </div>
+      </Glass>
     </a>
   );
 };
@@ -148,6 +149,8 @@ const Projects = () => {
 
   return (
     <section id="projects">
+      <div className="projects-ambient-backdrop" aria-hidden="true" />
+
       <div className="projects-inner">
         <FadeInSection>
           <div className="section-header">

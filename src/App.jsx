@@ -8,6 +8,15 @@ import { Routes, Route, useLocation } from "react-router-dom";
 import "./App.css";
 import "./styles/Global.css";
 
+const HomePage = () => (
+  <>
+    <Intro />
+    <About />
+    <Projects />
+    <Credits />
+  </>
+);
+
 function App() {
   const { pathname } = useLocation();
 
@@ -20,17 +29,8 @@ function App() {
       <NavBar />
       <div id="content">
         <Routes>
-          <Route
-            path="/"
-            element={
-              <>
-                <Intro />
-                <About />
-                <Projects />
-                <Credits />
-              </>
-            }
-          />
+          <Route path="/" element={<HomePage />} />
+          <Route path="*" element={<HomePage />} />
         </Routes>
       </div>
     </div>
