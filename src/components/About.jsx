@@ -37,7 +37,7 @@ const BIO_PARAGRAPHS = (() => {
   return RAW_BIO_PARAGRAPHS.map((tokens) =>
     tokens.map((token) => ({
       ...token,
-      delayMs: index++ * 30,
+      delayMs: index++ * 18,
     }))
   );
 })();
@@ -68,7 +68,7 @@ const About = () => {
   // Release temporary GPU layer hints once the reveal animation completes
   useEffect(() => {
     if (!isVisible) return;
-    const timer = setTimeout(() => setIsSettled(true), 1500);
+    const timer = setTimeout(() => setIsSettled(true), 950);
     return () => clearTimeout(timer);
   }, [isVisible]);
 
@@ -106,6 +106,16 @@ const About = () => {
               ))}
             </p>
           ))}
+        </div>
+
+        <div className="about-photo-wrap">
+          <img
+            src="./assets/profil_me.png"
+            alt="Maxime Duhamel"
+            className="about-photo"
+            loading="eager"
+            decoding="async"
+          />
         </div>
       </div>
     </section>

@@ -1,0 +1,244 @@
+[
+  {
+    "id": "orbkit",
+    "title": "Orbkit",
+    "subtitle": "orbkit.zzzzshawn.cloud",
+    "date": "2026-11",
+    "summary": "Un kit d'interface léger pensé pour visualiser des flux temps réel et des composants spatiaux sans sacrifier les 120 fps.",
+    "externalUrl": "https://github.com/maxdhml",
+    "externalLabel": "Voir le dépôt GitHub",
+    "artwork": "orb",
+    "accent": "#38bdf8",
+    "blocks": [
+      {
+        "id": "orb-1",
+        "type": "text",
+        "text": "J'ai lancé **Orbkit** après avoir constaté que la plupart des tableaux de bord temps réel finissaient saturés de couches CSS lourdes. L'idée était simple : construire un ensemble minimaliste de primitives visuelles capables d'afficher de la télémétrie vivante à `120 fps` avec une esthétique inspirée de l'optique."
+      },
+      {
+        "id": "orb-2",
+        "type": "image",
+        "src": "./articles/orbkit-preview.svg",
+        "caption": "Vue d'ensemble du moteur orbital et des indicateurs de latence d'Orbkit."
+      },
+      {
+        "id": "orb-3",
+        "type": "heading",
+        "text": "Architecture et choix techniques"
+      },
+      {
+        "id": "orb-4",
+        "type": "text",
+        "text": "Plutôt que d'empiler des bibliothèques de graphiques génériques, chaque vue repose sur un rendu vectoriel calibré et des animations entièrement gérées par le compositeur GPU (`transform` et `opacity`). Les contrôles flottants utilisent un verre translucide discret afin de ne jamais masquer la donnée derrière."
+      },
+      {
+        "id": "orb-5",
+        "type": "list",
+        "items": [
+          "Rendu prédictif sous 1,4 ms par frame sur desktop",
+          "Zéro dépendance lourde pour le calcul d'orbites et d'interpolations",
+          "Thème sombre natif pensé pour les sessions prolongées"
+        ]
+      },
+      {
+        "id": "orb-6",
+        "type": "quote",
+        "text": "Ce que j'en retiens : la fluidité perçue compte plus que le nombre de widgets. Retirer un seul filtre coûteux vaut souvent mieux que dix micro-optimisations."
+      },
+      {
+        "id": "orb-7",
+        "type": "link",
+        "title": "Code source & notes techniques — GitHub",
+        "url": "https://github.com/maxdhml",
+        "description": "Consulter les expérimentations et les prototypes associés à Orbkit."
+      }
+    ]
+  },
+  {
+    "id": "auorum",
+    "title": "Auorum",
+    "subtitle": "auorum.com",
+    "date": "2026-10",
+    "summary": "Un laboratoire d'analyse quantitative pour tester des allocations de portefeuille, mesurer le drawdown et comparer des régimes de marché.",
+    "externalUrl": "https://github.com/maxdhml",
+    "externalLabel": "Explorer Auorum",
+    "artwork": "leaf",
+    "accent": "#fbbf24",
+    "blocks": [
+      {
+        "id": "auo-1",
+        "type": "text",
+        "text": "**Auorum** est né de mon intérêt pour la finance de marché et la gestion du risque. Je voulais un outil rapide et lisible pour simuler des stratégies d'allocation sans me perdre dans des feuilles de calcul fragiles."
+      },
+      {
+        "id": "auo-2",
+        "type": "image",
+        "src": "./articles/auorum-preview.svg",
+        "caption": "Courbe d'équité simulée avec suivi du ratio de Sharpe et du drawdown maximal."
+      },
+      {
+        "id": "auo-3",
+        "type": "heading",
+        "text": "Ce que l'outil permet d'observer"
+      },
+      {
+        "id": "auo-4",
+        "type": "text",
+        "text": "Chaque backtest sépare clairement la performance brute, la volatilité réalisée et les frais de rééquilibrage. L'interface met volontairement l'accent sur le **pire scénario historique** avant même de montrer le rendement annuel."
+      },
+      {
+        "id": "auo-5",
+        "type": "quote",
+        "text": "Un bon outil financier ne cherche pas à impressionner par la complexité : il rend les risques impossibles à ignorer."
+      },
+      {
+        "id": "auo-6",
+        "type": "link",
+        "title": "Documentation des métriques — Auorum",
+        "url": "https://github.com/maxdhml",
+        "description": "Méthodologie de calcul du Sharpe, Sortino et rééquilibrage périodique."
+      }
+    ]
+  },
+  {
+    "id": "pulsemesh",
+    "title": "PulseMesh",
+    "subtitle": "mesh.pulse.io",
+    "date": "2026-09",
+    "summary": "Protocole de supervision léger et maillage temps réel conçu pour synchroniser des capteurs robotiques à faible latence.",
+    "externalUrl": "https://github.com/maxdhml",
+    "externalLabel": "Voir le protocole",
+    "artwork": "paw",
+    "accent": "#94a3b8",
+    "blocks": [
+      {
+        "id": "pls-1",
+        "type": "text",
+        "text": "En robotique, la moindre latence dans la boucle de retour transforme un mouvement propre en oscillation. **PulseMesh** explore une topologie maillée compacte capable d'acheminer des trames capteurs à `250 Hz` sous la barre des 2 millisecondes."
+      },
+      {
+        "id": "pls-2",
+        "type": "image",
+        "src": "./articles/pulsemesh-preview.svg",
+        "caption": "Topologie maillée à 6 nœuds avec bascule automatique en cas de perte de paquet."
+      },
+      {
+        "id": "pls-3",
+        "type": "heading",
+        "text": "Points clés de l'expérimentation"
+      },
+      {
+        "id": "pls-4",
+        "type": "list",
+        "items": [
+          "Sérialisation binaire compacte sans allocation mémoire dynamique",
+          "Détection rapide de perte de lien et routage alternatif déterministe",
+          "Tableau de supervision minimaliste pour rejouer une session capteur"
+        ]
+      },
+      {
+        "id": "pls-5",
+        "type": "quote",
+        "text": "Construire du matériel force une discipline précieuse : chaque octet transmis et chaque milliseconde ont une conséquence physique immédiate."
+      },
+      {
+        "id": "pls-6",
+        "type": "link",
+        "title": "Spécification binaire PulseMesh",
+        "url": "https://github.com/maxdhml",
+        "description": "Structure des paquets, heartbeat et benchmarks sur réseau local."
+      }
+    ]
+  },
+  {
+    "id": "kage",
+    "title": "Kage Engine",
+    "subtitle": "kage.sh",
+    "date": "2026-08",
+    "summary": "Un micro-moteur de rendu procédural 2D/ASCII pensé pour animer des formes organiques fluides directement dans le navigateur.",
+    "externalUrl": "https://github.com/maxdhml",
+    "externalLabel": "Voir Kage Engine",
+    "artwork": "shuriken",
+    "accent": "#c084fc",
+    "blocks": [
+      {
+        "id": "kag-1",
+        "type": "text",
+        "text": "**Kage Engine** rassemble mes recherches sur le rendu procédural en `Canvas 2D` : grilles ASCII, particules, champs de sillage et silhouettes anti-aliasées sans recourir à un moteur WebGL massif."
+      },
+      {
+        "id": "kag-2",
+        "type": "image",
+        "src": "./articles/kage-preview.svg",
+        "caption": "Budget de rendu cible de 0,8 ms par frame pour laisser une marge confortable au navigateur."
+      },
+      {
+        "id": "kag-3",
+        "type": "heading",
+        "text": "Leçons d'optimisation"
+      },
+      {
+        "id": "kag-4",
+        "type": "text",
+        "text": "Le plus gros gain n'est jamais venu d'une astuce obscure, mais de la suppression systématique des allocations dans la boucle d'animation : tableaux typés (`Float32Array`, `Int32Array`), palettes pré-calculées et mise en cache des sprites lumineux."
+      },
+      {
+        "id": "kag-5",
+        "type": "link",
+        "title": "Exemples interactifs sur GitHub",
+        "url": "https://github.com/maxdhml",
+        "description": "Démos de simulation de bancs, fluides discrets et grilles ASCII."
+      }
+    ]
+  },
+  {
+    "id": "apex",
+    "title": "Apex Ledger",
+    "subtitle": "apexledger.io",
+    "date": "2026-07",
+    "summary": "Un moteur comptable en partie double immuable conçu pour tracer chaque mouvement financier avec une exactitude déterministe.",
+    "externalUrl": "https://github.com/maxdhml",
+    "externalLabel": "Découvrir Apex Ledger",
+    "artwork": "cube",
+    "accent": "#34d399",
+    "blocks": [
+      {
+        "id": "apx-1",
+        "type": "text",
+        "text": "**Apex Ledger** s'intéresse à un problème fondamental des systèmes financiers : garantir qu'aucun centime ne disparaît jamais, même sous forte concurrence ou lors de rejeux d'événements."
+      },
+      {
+        "id": "apx-2",
+        "type": "image",
+        "src": "./articles/apex-preview.svg",
+        "caption": "Architecture en journal immuable : chaque écriture équilibre strictement débit et crédit."
+      },
+      {
+        "id": "apx-3",
+        "type": "heading",
+        "text": "Principes directeurs"
+      },
+      {
+        "id": "apx-4",
+        "type": "list",
+        "items": [
+          "Écritures append-only : on ne modifie jamais le passé, on ajoute une écriture compensatoire",
+          "Montants stockés exclusivement en entiers pour éliminer toute erreur de virgule flottante",
+          "Clés d'idempotence obligatoires sur chaque transaction"
+        ]
+      },
+      {
+        "id": "apx-5",
+        "type": "quote",
+        "text": "La simplicité d'un modèle de données bien pensé évite des mois de bugs invisibles."
+      },
+      {
+        "id": "apx-6",
+        "type": "link",
+        "title": "Schéma du grand livre — Apex Ledger",
+        "url": "https://github.com/maxdhml",
+        "description": "Modèle de tables, invariants d'audit et exemples de requêtes."
+      }
+    ]
+  }
+]

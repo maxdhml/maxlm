@@ -103,13 +103,13 @@
   display: block;
   flex-shrink: 0;
   text-decoration: none;
-  border-radius: 20px;
+  border-radius: 22px;
   outline: none;
-  transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.36s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .project-card-link:hover {
-  transform: translateY(-5px);
+  transform: translate3d(0, -6px, 0);
 }
 
 .project-card-link:focus-visible {
@@ -119,9 +119,9 @@
 
 .metal-project-card.lg-glass {
   position: relative;
-  width: 332px;
-  height: 222px;
-  border-radius: 20px;
+  width: 344px;
+  height: 236px;
+  border-radius: 22px;
   padding: 18px 22px 20px;
   display: flex;
   flex-direction: column;
@@ -129,62 +129,121 @@
   cursor: pointer;
   overflow: hidden;
 
-  /* Glisse Liquid Glass optical tokens harmonized for dark titanium */
-  --lg-glass: rgba(16, 19, 27, 0.62);
-  --lg-glass-active: rgba(28, 35, 50, 0.72);
+  /* Glisse Liquid Glass optical tokens harmonized for dark obsidian titanium */
+  --lg-glass: rgba(13, 17, 25, 0.72);
+  --lg-glass-active: rgba(22, 28, 42, 0.8);
   --lg-blur: 14px;
   --lg-saturate: 1.65;
-  --lg-rim-shine: 0.3;
-  --lg-edge: rgba(255, 255, 255, 0.13);
+  --lg-rim-shine: 0.34;
+  --lg-edge: rgba(255, 255, 255, 0.12);
 
-  /* Preserve Glisse's live painted optical rim (--lg-rim) layered over subtle dark depth */
+  /* Preserve Glisse's live painted optical rim (--lg-rim) layered over studio dark depth */
   background-color: var(--lg-glass);
   background-image:
     var(--lg-rim, none),
     radial-gradient(
-      ellipse 85% 65% at 50% 0%,
-      rgba(38, 44, 60, 0.34) 0%,
-      rgba(14, 16, 22, 0.2) 60%,
-      rgba(6, 7, 10, 0.45) 100%
+      ellipse 90% 60% at 50% -10%,
+      rgba(56, 70, 96, 0.28) 0%,
+      rgba(15, 19, 28, 0.16) 55%,
+      rgba(5, 7, 11, 0.52) 100%
     );
   background-size: 100% 100%, 100% 100%;
+  border: 1px solid rgba(255, 255, 255, 0.085);
   /* Cards glide over solid black; skipping per-frame backdrop readbacks keeps marquee locked at 60/120fps */
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   contain: layout style paint;
   transform: translateZ(0);
 
-  box-shadow: 0 14px 32px -12px rgba(0, 0, 0, 0.82);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 16px 36px -14px rgba(0, 0, 0, 0.86);
   transition:
-    box-shadow 0.32s ease,
-    background-color 0.25s ease;
+    box-shadow 0.36s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.32s ease,
+    background-color 0.28s ease;
+}
+
+/* Crisp overhead studio specular catch-light along top edge */
+.metal-project-card.lg-glass::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 16%;
+  right: 16%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 100%
+  );
+  opacity: 0.65;
+  pointer-events: none;
+  z-index: 3;
+  transition: opacity 0.32s ease, background 0.32s ease;
+}
+
+.project-card-link:hover .metal-project-card.lg-glass::before {
+  opacity: 1;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--accent-color, #38bdf8) 55%, #ffffff) 50%,
+    transparent 100%
+  );
 }
 
 .metal-project-card.lg-glass[data-rim] {
-  box-shadow: 0 14px 32px -12px rgba(0, 0, 0, 0.82);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 16px 36px -14px rgba(0, 0, 0, 0.86);
 }
 
 .project-card-link:hover .metal-project-card.lg-glass {
-  box-shadow: 0 22px 46px -14px rgba(0, 0, 0, 0.92);
+  border-color: color-mix(in srgb, var(--accent-color, #38bdf8) 32%, rgba(255, 255, 255, 0.16));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 24px 52px -16px rgba(0, 0, 0, 0.94),
+    0 0 38px -16px color-mix(in srgb, var(--accent-color, #38bdf8) 34%, transparent);
 }
 
-/* Restrained internal ambient accent wash behind artwork on hover */
+/* Whisper-faint architectural dot matrix echoing the hero ocean grid */
+.card-dot-grid {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.075) 1px, transparent 1px);
+  background-size: 18px 18px;
+  mask-image: radial-gradient(ellipse 68% 62% at 50% 46%, #000 0%, transparent 78%);
+  -webkit-mask-image: radial-gradient(ellipse 68% 62% at 50% 46%, #000 0%, transparent 78%);
+  opacity: 0.7;
+  pointer-events: none;
+  z-index: 0;
+  transition: opacity 0.35s ease;
+}
+
+.project-card-link:hover .card-dot-grid {
+  opacity: 1;
+}
+
+/* Signature soft resting accent aura behind artwork, gently blooming on hover */
 .card-ambient-glow {
   position: absolute;
   inset: 0;
   background: radial-gradient(
-    circle 135px at 50% 48%,
+    circle 140px at 50% 46%,
     var(--accent-color, #38bdf8) 0%,
     transparent 74%
   );
-  opacity: 0;
+  opacity: 0.055;
   pointer-events: none;
-  transition: opacity 0.4s ease;
+  z-index: 1;
+  transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1);
   mix-blend-mode: screen;
 }
 
 .project-card-link:hover .card-ambient-glow {
-  opacity: 0.1;
+  opacity: 0.15;
 }
 
 /* Minimal top metadata bar */
@@ -197,31 +256,67 @@
 }
 
 .card-index {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 500;
-  letter-spacing: 0.06em;
-  color: rgba(148, 163, 184, 0.58);
-  transition: color 0.25s ease;
+  letter-spacing: 0.07em;
+  color: rgba(186, 198, 216, 0.68);
+  padding: 4px 10px 4px 8px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  transition: color 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
+}
+
+.card-index-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent-color, #38bdf8);
+  opacity: 0.8;
+  box-shadow: 0 0 8px color-mix(in srgb, var(--accent-color, #38bdf8) 70%, transparent);
+  transition: opacity 0.25s ease, transform 0.25s ease;
 }
 
 .project-card-link:hover .card-index {
-  color: var(--accent-color, #38bdf8);
+  color: #f8fafc;
+  background: rgba(255, 255, 255, 0.06);
+  border-color: color-mix(in srgb, var(--accent-color, #38bdf8) 36%, rgba(255, 255, 255, 0.12));
+}
+
+.project-card-link:hover .card-index-dot {
+  opacity: 1;
+  transform: scale(1.15);
 }
 
 .card-external-arrow {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   font-family: var(--font-sans);
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1;
-  color: rgba(148, 163, 184, 0.44);
+  color: rgba(186, 198, 216, 0.58);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   transition:
     color 0.25s ease,
-    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .project-card-link:hover .card-external-arrow {
-  color: #f8fafc;
-  transform: translate(2px, -2px);
+  color: #ffffff;
+  background: color-mix(in srgb, var(--accent-color, #38bdf8) 16%, rgba(255, 255, 255, 0.08));
+  border-color: color-mix(in srgb, var(--accent-color, #38bdf8) 42%, rgba(255, 255, 255, 0.14));
+  transform: translate3d(2px, -2px, 0);
 }
 
 /* Central Artwork Area */
@@ -238,19 +333,19 @@
 .card-artwork-svg {
   width: 100%;
   height: 100%;
-  max-height: 104px;
-  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  max-height: 108px;
+  transition: transform 0.44s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .project-card-link:hover .card-artwork-svg {
-  transform: scale(1.045);
+  transform: translate3d(0, -2px, 0) scale(1.06);
 }
 
 /* Minimal Bottom Information */
 .card-bottom-info {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
   width: 100%;
   z-index: 2;
 }
@@ -258,11 +353,18 @@
 .card-project-title {
   margin: 0;
   font-family: var(--font-sans);
-  font-size: 19px;
+  font-size: 19.5px;
   font-weight: 600;
   color: #f8fafc;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.022em;
   line-height: 1.2;
+}
+
+.card-bottom-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .card-project-subtitle {
@@ -271,11 +373,27 @@
   font-weight: 400;
   color: #7c8596;
   letter-spacing: -0.01em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 0.25s ease;
+}
+
+.card-project-year {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  color: rgba(148, 163, 184, 0.45);
   transition: color 0.25s ease;
 }
 
 .project-card-link:hover .card-project-subtitle {
-  color: #b4bece;
+  color: #c2ccdc;
+}
+
+.project-card-link:hover .card-project-year {
+  color: rgba(203, 213, 225, 0.72);
 }
 
 /* Desktop vs Mobile display controllers */

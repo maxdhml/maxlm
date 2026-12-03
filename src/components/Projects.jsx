@@ -1,64 +1,14 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
+import { Link } from "react-router-dom";
 import { Glass } from "glisse";
 import "../styles/Projects.css";
 import FadeInSection from "./FadeInSection";
+import { ProjectArtworkIcon } from "./ProjectArtwork";
 import {
-  OrbArtwork,
-  LeafArtwork,
-  PawArtwork,
-  ShurikenArtwork,
-  CubeArtwork,
-} from "./ProjectArtwork";
-
-const projectCards = [
-  {
-    id: "orbkit",
-    index: "01",
-    title: "Orbkit",
-    subtitle: "orbkit.zzzzshawn.cloud",
-    link: "https://github.com/maxdhml",
-    artwork: <OrbArtwork />,
-    accent: "#38bdf8",
-  },
-  {
-    id: "auorum",
-    index: "02",
-    title: "Auorum",
-    subtitle: "auorum.com",
-    link: "https://github.com/maxdhml",
-    artwork: <LeafArtwork />,
-    accent: "#fbbf24",
-  },
-  {
-    id: "pulsemesh",
-    index: "03",
-    title: "PulseMesh",
-    subtitle: "mesh.pulse.io",
-    link: "https://github.com/maxdhml",
-    artwork: <PawArtwork />,
-    accent: "#94a3b8",
-  },
-  {
-    id: "kage",
-    index: "04",
-    title: "Kage Engine",
-    subtitle: "kage.sh",
-    link: "https://github.com/maxdhml",
-    artwork: <ShurikenArtwork />,
-    accent: "#c084fc",
-  },
-  {
-    id: "apex",
-    index: "05",
-    title: "Apex Ledger",
-    subtitle: "apexledger.io",
-    link: "https://github.com/maxdhml",
-    artwork: <CubeArtwork />,
-    accent: "#34d399",
-  },
-];
-
-const MARQUEE_CARDS = [...projectCards, ...projectCards, ...projectCards];
+  ARTICLES_EVENT,
+  getArticleIndexLabel,
+  loadArticles,
+} from "../data/articles";
 
 const scrollToMobileCard = (track, index) => {
   const card = track?.children[index];
@@ -75,45 +25,53 @@ const scrollToMobileCard = (track, index) => {
   track.scrollTo({ left: centeredLeft, behavior: "smooth" });
 };
 
-const ProjectCard = React.memo(({ project }) => {
+const ProjectCard = React.memo(({ project, indexLabel }) => {
+  const year = project.date ? String(project.date).slice(0, 4) : "";
+
   return (
-    <a
-      href={project.link}
-      target="_blank"
-      rel="noopener noreferrer"
+    <Link
+      to={`/project/${project.id}`}
       className="project-card-link"
-      style={{ "--accent-color": project.accent }}
+      style={{ "--accent-color": project.accent || "#38bdf8" }}
     >
       <Glass
         interactive
         data-glisse-refraction="off"
         className="metal-project-card"
       >
+        <div className="card-dot-grid" aria-hidden="true" />
         <div className="card-ambient-glow" aria-hidden="true" />
 
-        {/* Minimal top index & external cue */}
+        {/* Minimal top index & circular read cue */}
         <div className="card-top-meta">
-          <span className="card-index">{project.index}</span>
+          <span className="card-index">
+            <span className="card-index-dot" aria-hidden="true" />
+            {indexLabel}
+          </span>
           <span className="card-external-arrow" aria-hidden="true">↗</span>
         </div>
 
         {/* Artwork */}
         <div className="card-artwork-container">
-          {project.artwork}
+          <ProjectArtworkIcon type={project.artwork} />
         </div>
 
         {/* Minimal Bottom Info */}
         <div className="card-bottom-info">
           <h3 className="card-project-title">{project.title}</h3>
-          <span className="card-project-subtitle">{project.subtitle}</span>
+          <div className="card-bottom-meta">
+            <span className="card-project-subtitle">{project.subtitle}</span>
+            {year ? <span className="card-project-year">{year}</span> : null}
+          </div>
         </div>
       </Glass>
-    </a>
+    </Link>
   );
 });
 
 const Projects = () => {
   const sectionRef = useRef(null);
+  const [articles, setArticles] = useState(() => loadArticles());
   const [inView, setInView] = useState(false);
   const [isMobile, setIsMobile] = useState(() =>
     typeof window !== "undefined" ? window.matchMedia("(max-width: 768px)").matches : false
@@ -122,6 +80,24 @@ const Projects = () => {
   const [activeMobileIndex, setActiveMobileIndex] = useState(0);
   const mobileTrackRef = useRef(null);
   const touchActiveRef = useRef(false);
+
+  // Live-sync projects in local editor mode only
+  useEffect(() => {
+    if (!__LOCAL_EDITOR__) return;
+    const sync = () => setArticles(loadArticles());
+    window.addEventListener(ARTICLES_EVENT, sync);
+    return () => {
+      window.removeEventListener(ARTICLES_EVENT, sync);
+    };
+  }, []);
+
+  const marqueeCards = useMemo(() => {
+    const indexed = articles.map((item, idx) => ({
+      project: item,
+      indexLabel: getArticleIndexLabel(idx),
+    }));
+    return [...indexed, ...indexed, ...indexed];
+  }, [articles]);
 
   // Mount only the active layout (desktop marquee OR mobile slider) to avoid hidden Glass/SVG work
   useEffect(() => {
@@ -145,20 +121,20 @@ const Projects = () => {
   }, []);
 
   useEffect(() => {
-    if (!isMobile || !inView) return;
+    if (!isMobile || !inView || articles.length <= 1) return;
     const track = mobileTrackRef.current;
     if (!track) return;
 
     const timer = setInterval(() => {
       if (touchActiveRef.current) return;
 
-      const nextIndex = (activeMobileIndex + 1) % projectCards.length;
+      const nextIndex = (activeMobileIndex + 1) % articles.length;
       scrollToMobileCard(track, nextIndex);
       setActiveMobileIndex(nextIndex);
     }, 4500);
 
     return () => clearInterval(timer);
-  }, [activeMobileIndex, isMobile, inView]);
+  }, [activeMobileIndex, isMobile, inView, articles.length]);
 
   const handleMobileScroll = (e) => {
     const track = e.target;
@@ -166,7 +142,7 @@ const Projects = () => {
     if (!cardEl) return;
     const cardWidth = cardEl.offsetWidth + 16;
     const index = Math.round(track.scrollLeft / cardWidth);
-    if (index >= 0 && index < projectCards.length && index !== activeMobileIndex) {
+    if (index >= 0 && index < articles.length && index !== activeMobileIndex) {
       setActiveMobileIndex(index);
     }
   };
@@ -198,8 +174,12 @@ const Projects = () => {
           <div className="cards-marquee-wrapper">
             <div className="cards-marquee-mask">
               <div className="cards-marquee-track">
-                {MARQUEE_CARDS.map((project, index) => (
-                  <ProjectCard key={`desktop-${project.id}-${index}`} project={project} />
+                {marqueeCards.map(({ project, indexLabel }, index) => (
+                  <ProjectCard
+                    key={`desktop-${project.id}-${index}`}
+                    project={project}
+                    indexLabel={indexLabel}
+                  />
                 ))}
               </div>
             </div>
@@ -221,18 +201,21 @@ const Projects = () => {
               }, 2200);
             }}
           >
-            {projectCards.map((project, idx) => (
+            {articles.map((project, idx) => (
               <div
                 key={`mobile-${project.id}`}
                 className={`cards-mobile-snap-item ${idx === activeMobileIndex ? "is-active" : ""}`}
               >
-                <ProjectCard project={project} />
+                <ProjectCard
+                  project={project}
+                  indexLabel={getArticleIndexLabel(idx)}
+                />
               </div>
             ))}
           </div>
 
           <div className="cards-mobile-dots" aria-label="Pagination projets">
-            {projectCards.map((p, idx) => (
+            {articles.map((p, idx) => (
               <button
                 key={p.id}
                 type="button"

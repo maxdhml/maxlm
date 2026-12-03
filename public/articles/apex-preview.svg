@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" fill="none">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="48%" r="65%">
+      <stop offset="0%" stop-color="#0a201a"/>
+      <stop offset="58%" stop-color="#060f0d"/>
+      <stop offset="100%" stop-color="#030706"/>
+    </radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="rgba(52,211,153,0.06)" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="640" fill="url(#bg)"/>
+  <rect width="1200" height="640" fill="url(#grid)"/>
+  <g transform="translate(600 320)">
+    <polygon points="0,-130 120,-64 0,2 -120,-64" fill="#34d399" fill-opacity="0.26" stroke="#6ee7b7" stroke-width="1.5"/>
+    <polygon points="0,2 120,-64 120,74 0,140" fill="#10b981" fill-opacity="0.18" stroke="#34d399" stroke-width="1.5"/>
+    <polygon points="-120,-64 0,2 0,140 -120,74" fill="#047857" fill-opacity="0.22" stroke="#34d399" stroke-width="1.5"/>
+    <circle cx="0" cy="-130" r="5" fill="#ecfdf5"/>
+    <circle cx="120" cy="-64" r="5" fill="#ecfdf5"/>
+    <circle cx="-120" cy="-64" r="5" fill="#ecfdf5"/>
+    <circle cx="0" cy="2" r="6" fill="#6ee7b7"/>
+    <circle cx="0" cy="140" r="5" fill="#34d399"/>
+  </g>
+  <g font-family="ui-monospace, Menlo, monospace">
+    <rect x="64" y="56" width="246" height="80" rx="12" fill="rgba(6,18,14,0.82)" stroke="rgba(52,211,153,0.22)"/>
+    <text x="84" y="84" fill="#34d399" font-size="11">APEX LEDGER / CORE</text>
+    <text x="84" y="112" fill="#ecfdf5" font-size="18" font-weight="600">Double-entry · ACID</text>
+  </g>
+</svg>

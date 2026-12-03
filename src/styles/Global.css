@@ -41,7 +41,7 @@
 
 /* Keep Glisse Liquid Glass optical refraction active when Windows disables OS transparency */
 @media (prefers-reduced-transparency: reduce) {
-  .site-nav-wrap .lg-glass:not(.lg-tab-lens):not([data-within]):not([data-drawn="whole"]) {
+  :is(.site-nav-wrap, .article-topbar-wrap) .lg-glass:not(.lg-tab-lens):not([data-variant="filled"]):not([data-within]):not([data-drawn="whole"]) {
     background-color: var(--lg-glass);
     background-image: var(--lg-rim, none);
     -webkit-backdrop-filter: blur(var(--lg-blur, 3px)) var(--lg-filter, var(--lg-finish));

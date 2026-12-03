@@ -6,19 +6,71 @@
 }
 
 .about-content {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 56px;
 }
 
 .about-description {
+  flex: 1 1 auto;
   font-family: var(--font-sans);
   color: #8b95a6;
-  max-width: 720px;
+  max-width: 640px;
   font-size: clamp(26px, 3.1vw, 42px);
   font-weight: 500;
   letter-spacing: -0.028em;
   text-align: left;
   line-height: 1.32;
   margin: 0;
+}
+
+.about-photo-wrap {
+  position: relative;
+  flex: 0 0 clamp(210px, 24vw, 270px);
+  aspect-ratio: 4 / 5;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #0c1017;
+  box-shadow:
+    0 22px 54px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(56, 189, 248, 0.08);
+  opacity: 0;
+  transform: translate3d(0, 16px, 0) scale(0.985);
+  will-change: opacity, transform;
+  transition:
+    opacity 0.58s cubic-bezier(0.16, 1, 0.3, 1) 0.12s,
+    transform 0.58s cubic-bezier(0.16, 1, 0.3, 1) 0.12s;
+}
+
+.about-photo-wrap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.28) 0%,
+    rgba(0, 0, 0, 0) 36%
+  );
+}
+
+.about-photo {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: center 22%;
+}
+
+#about.is-visible .about-photo-wrap {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+#about.is-settled .about-photo-wrap {
+  will-change: auto;
 }
 
 .about-highlight {
@@ -41,8 +93,8 @@
   transform: translate3d(0, 14px, 0) scale(0.985);
   will-change: opacity, transform;
   transition:
-    opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    opacity 0.48s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.48s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 #about.is-visible .animated-text .word {
@@ -55,7 +107,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animated-text .word {
+  .animated-text .word,
+  .about-photo-wrap {
     opacity: 1;
     filter: none;
     transform: none;
@@ -68,10 +121,21 @@
     padding: 84px 0 64px;
   }
 
+  .about-content {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 32px;
+  }
+
   .about-description {
     font-size: clamp(23px, 5.4vw, 32px);
     line-height: 1.36;
     letter-spacing: -0.022em;
+  }
+
+  .about-photo-wrap {
+    flex: none;
+    width: min(240px, 68vw);
   }
 }
 

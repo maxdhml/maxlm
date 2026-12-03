@@ -332,3 +332,19 @@ export const CubeArtwork = () => {
     </svg>
   );
 };
+
+export const ProjectArtworkIcon = ({ type }) => {
+  switch (type) {
+    case "leaf":
+      return <LeafArtwork />;
+    case "paw":
+      return <PawArtwork />;
+    case "shuriken":
+      return <ShurikenArtwork />;
+    case "cube":
+      return <CubeArtwork />;
+    case "orb":
+    default:
+      return <OrbArtwork />;
+  }
+};

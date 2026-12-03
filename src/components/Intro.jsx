@@ -1,6 +1,5 @@
 import React from "react";
 import "../styles/Intro.css";
-import { TypeAnimation } from "react-type-animation";
 import AsciiSharks from "./AsciiSharks";
 
 const Intro = () => {
@@ -9,17 +8,12 @@ const Intro = () => {
       <AsciiSharks />
       <div className="intro-stage">
         <div className="intro-title-under-blade">
-          <span>hi,&nbsp;</span>
-          <span className="intro-name">
-            <TypeAnimation
-              sequence={["maxlm"]}
-              wrapper="span"
-              cursor={false}
-              repeat={0}
-            />
+          <span className="intro-seg intro-seg-1">hi,&nbsp;</span>
+          <span className="intro-seg intro-seg-2">
+            <span className="intro-name">maxlm</span>
           </span>
-          <span>&nbsp;here.</span>
-          <span className="intro-cursor">|</span>
+          <span className="intro-seg intro-seg-3">&nbsp;here.</span>
+          <span className="intro-cursor" aria-hidden="true">|</span>
         </div>
       </div>
     </div>
