@@ -26,28 +26,18 @@ const scrollToMobileCard = (track, index) => {
 };
 
 const ProjectCard = React.memo(({ project, indexLabel }) => {
-  const year = project.date ? String(project.date).slice(0, 4) : "";
-
   return (
     <Link
       to={`/project/${project.id}`}
       className="project-card-link"
       style={{ "--accent-color": project.accent || "#38bdf8" }}
     >
-      <Glass
-        interactive
-        data-glisse-refraction="off"
-        className="metal-project-card"
-      >
-        <div className="card-dot-grid" aria-hidden="true" />
+      <Glass interactive className="metal-project-card">
         <div className="card-ambient-glow" aria-hidden="true" />
 
-        {/* Minimal top index & circular read cue */}
+        {/* Minimal top index & read cue */}
         <div className="card-top-meta">
-          <span className="card-index">
-            <span className="card-index-dot" aria-hidden="true" />
-            {indexLabel}
-          </span>
+          <span className="card-index">{indexLabel}</span>
           <span className="card-external-arrow" aria-hidden="true">↗</span>
         </div>
 
@@ -59,10 +49,7 @@ const ProjectCard = React.memo(({ project, indexLabel }) => {
         {/* Minimal Bottom Info */}
         <div className="card-bottom-info">
           <h3 className="card-project-title">{project.title}</h3>
-          <div className="card-bottom-meta">
-            <span className="card-project-subtitle">{project.subtitle}</span>
-            {year ? <span className="card-project-year">{year}</span> : null}
-          </div>
+          <span className="card-project-subtitle">{project.subtitle}</span>
         </div>
       </Glass>
     </Link>
